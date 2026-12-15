@@ -319,6 +319,70 @@
 
     const APP_STUDIO_LOGIN_URL = 'https://backend.appstudio-u7cm9zhmha0ruwv8.piappengine.com/pi/auth/v1/login';
 
+    // إعدادات Cloudflare Worker API (يمكن تعديلها هنا أو من لوحة الإدارة)
+    const DEFAULT_CLOUD_CONFIG = {
+      workerUrl: 'https://khadamat-api.imadd4943.workers.dev'
+    };
+
+    function loadCloudConfig() {
+      try {
+        const saved = localStorage.getItem('emad_cf_config');
+        return saved ? { ...DEFAULT_CLOUD_CONFIG, ...JSON.parse(saved) } : { ...DEFAULT_CLOUD_CONFIG };
+      } catch (e) {
+        return { ...DEFAULT_CLOUD_CONFIG };
+      }
+    }
+
+    function saveCloudConfig(cfg) {
+      try {
+        localStorage.setItem('emad_cf_config', JSON.stringify(cfg));
+      } catch (e) {}
+    }
+
+    function getWorkerUrl() {
+      const u = (loadCloudConfig().workerUrl || '').trim().replace(/\/+$/, '');
+      return u || null;
+    }
+
+    async function syncOrdersFromCloud() {
+      const baseUrl = getWorkerUrl();
+      if (!baseUrl) return;
+      try {
+        const res = await fetch(baseUrl + '/orders');
+        if (!res.ok) return;
+        const data = await res.json();
+        if (Array.isArray(data.orders)) {
+          state.orders = data.orders.map(row => {
+            let parsedFiles = ['بدون مرفقات'];
+            try {
+              parsedFiles = Array.isArray(row.files) ? row.files : JSON.parse(row.files || '[]');
+            } catch (e) {}
+            if (!parsedFiles.length) parsedFiles = ['بدون مرفقات'];
+            return {
+              id: row.order_code,
+              clientName: row.client_name,
+              contact: row.contact,
+              serviceId: row.service_id,
+              serviceTitle: row.service_title,
+              packageId: row.package_id,
+              packageLabel: row.package_label,
+              price: row.price,
+              days: row.days,
+              files: parsedFiles,
+              notes: row.notes || 'لا توجد ملاحظات إضافية',
+              status: row.status || 'جديد',
+              createdAt: (row.created_at || '').slice(0, 10),
+              piUsername: row.pi_username || null
+            };
+          });
+          saveOrders();
+          render();
+        }
+      } catch (err) {
+        console.warn('Cloudflare sync skipped:', err);
+      }
+    }
+
     const state = {
       page: 'home',
       piSessionToken: null,
@@ -556,6 +620,20 @@
         return;
       }
       const found = state.orders.find(o => o.id.toUpperCase() === val);
+      if (!found && getWorkerUrl()) {
+        fetch(getWorkerUrl() + '/orders?code=' + encodeURIComponent(val))
+          .then(r => r.json())
+          .then(data => {
+            if (data && data.order) {
+              box.innerHTML = `
+                <div class="p-3 rounded-xl bg-white/10 space-y-1">
+                  <div class="font-bold text-brand-200">${data.order.service_title}</div>
+                  <div>الحالة الحالية: <span class="font-extrabold text-white">${data.order.status}</span></div>
+                </div>
+              `;
+            }
+          }).catch(() => {});
+      }
       if (!found) {
         box.innerHTML = `<span class="text-rose-300">لم يتم العثور على طلب بالرقم ${val}.</span>`;
       } else {
@@ -788,8 +866,34 @@
         status: 'جديد',
         createdAt: new Date().toISOString().slice(0, 10)
       };
+      if (state.piUser && state.piUser.username) {
+        newOrder.piUsername = state.piUser.username;
+      }
       state.orders.unshift(newOrder);
       saveOrders();
+
+      const workerUrl = getWorkerUrl();
+      if (workerUrl) {
+        fetch(workerUrl + '/orders', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            order_code: newOrder.id,
+            client_name: newOrder.clientName,
+            contact: newOrder.contact,
+            service_id: newOrder.serviceId,
+            service_title: newOrder.serviceTitle,
+            package_id: newOrder.packageId,
+            package_label: newOrder.packageLabel,
+            price: newOrder.price,
+            days: newOrder.days,
+            files: newOrder.files,
+            notes: newOrder.notes,
+            status: newOrder.status,
+            pi_username: newOrder.piUsername || null
+          })
+        }).catch(err => console.warn('Worker insert error:', err));
+      }
 
       state.orderForm.clientName = '';
       state.orderForm.contact = '';
@@ -1004,6 +1108,24 @@
             `).join('')}
           </div>
 
+          <!-- Cloud Integration Card -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <i data-lucide="cloud" class="w-5 h-5 text-brand-600"></i>
+                <h2 class="font-extrabold text-slate-900 text-base">ربط قاعدة بيانات Cloudflare (Worker + D1)</h2>
+              </div>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full ${getWorkerUrl() ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}">
+                ${getWorkerUrl() ? 'متصل بـ Cloudflare D1' : 'يعمل بالتخزين المحلي حالياً'}
+              </span>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-3">
+              <input id="cfg-worker-url" type="url" value="${loadCloudConfig().workerUrl}" placeholder="https://khadamat-api.username.workers.dev" class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-mono focus:outline-none focus:border-brand-600" />
+              <button onclick="applyCloudConfig()" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition whitespace-nowrap">حفظ ومزامنة</button>
+              <button onclick="syncOrdersFromCloud().then(() => showToast('تمت المزامنة مع Cloudflare'))" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition whitespace-nowrap">تحديث القائمة</button>
+            </div>
+          </div>
+
           <!-- Orders Table -->
           <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
             <div class="overflow-x-auto">
@@ -1054,6 +1176,14 @@
       if (ord) {
         ord.status = newStatus;
         saveOrders();
+        const workerUrl = getWorkerUrl();
+        if (workerUrl) {
+          fetch(workerUrl + '/orders', {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ order_code: id, status: newStatus })
+          }).catch(err => console.warn('Worker status error:', err));
+        }
         render();
         showToast(`تم تحديث حالة الطلب ${id} إلى "${newStatus}"`);
       }
@@ -1171,7 +1301,22 @@
       if (typeof window.Pi !== 'undefined') {
         signInWithPi(true);
       }
+      syncOrdersFromCloud();
     });
+
+    function applyCloudConfig() {
+      const cfg = {
+        workerUrl: document.getElementById('cfg-worker-url').value.trim()
+      };
+      saveCloudConfig(cfg);
+      render();
+      if (cfg.workerUrl) {
+        syncOrdersFromCloud();
+        showToast('تم حفظ رابط Cloudflare Worker وبدء المزامنة');
+      } else {
+        showToast('تم حفظ الإعدادات المحلية');
+      }
+    }
   </script>
 </body>
 </html>
