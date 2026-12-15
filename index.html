@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منصة الخدمات الإلكترونية | عماد الدين</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#effcfb',
+              100: '#d7f7f3',
+              200: '#b2eee7',
+              500: '#15d1bb',
+              600: '#0f9c8c',
+              700: '#0d7c70',
+              800: '#0f625a',
+              900: '#11514b',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Cairo', 'Inter', sans-serif; }
+    .fade-in { animation: fadeIn 0.25s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 left-4 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+  <!-- Navbar -->
+  <header class="bg-white/95 backdrop-blur border-b border-slate-200 sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="flex items-center justify-between h-16 gap-3">
+        <!-- Brand -->
+        <button onclick="navigate('home')" class="flex items-center gap-2.5 text-right focus:outline-none">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 text-white flex items-center justify-center shadow-sm shrink-0">
+            <i data-lucide="layers" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="font-extrabold text-slate-900 text-base leading-tight">منصة الخدمات الرقمية</div>
+            <div class="text-xs text-brand-700 font-medium">بإدارة عماد الدين</div>
+          </div>
+        </button>
+
+        <!-- Desktop Nav -->
+        <nav class="hidden lg:flex items-center gap-1" id="desktop-nav">
+          <button data-nav="home" onclick="navigate('home')" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold transition">الرئيسية</button>
+          <button data-nav="services" onclick="navigate('services')" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold transition">الخدمات والأسعار</button>
+          <button data-nav="order" onclick="navigate('order')" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold transition">طلب خدمة</button>
+          <button data-nav="about" onclick="navigate('about')" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold transition">كيف نعمل</button>
+          <button data-nav="faq" onclick="navigate('faq')" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold transition">الأسئلة الشائعة</button>
+          <button data-nav="contact" onclick="navigate('contact')" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold transition">تواصل معنا</button>
+        </nav>
+
+        <!-- Actions -->
+        <div class="flex items-center gap-2">
+          <button onclick="navigate('admin')" data-nav="admin" class="nav-btn flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-bold border border-brand-200 bg-brand-50 text-brand-800 hover:bg-brand-100 transition">
+            <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+            <span>لوحة الإدارة</span>
+            <span id="admin-badge" class="bg-brand-600 text-white text-xs px-1.5 py-0.5 rounded-full">0</span>
+          </button>
+          <button id="mobile-menu-btn" onclick="toggleMobileMenu()" class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100" aria-label="القائمة">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Nav -->
+      <div id="mobile-menu" class="hidden lg:hidden pb-3 pt-1 border-t border-slate-100 flex flex-wrap gap-1.5">
+        <button data-nav="home" onclick="navigate('home')" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-semibold">الرئيسية</button>
+        <button data-nav="services" onclick="navigate('services')" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-semibold">الخدمات والأسعار</button>
+        <button data-nav="order" onclick="navigate('order')" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-semibold">طلب خدمة</button>
+        <button data-nav="about" onclick="navigate('about')" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-semibold">كيف نعمل</button>
+        <button data-nav="faq" onclick="navigate('faq')" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-semibold">الأسئلة الشائعة</button>
+        <button data-nav="contact" onclick="navigate('contact')" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-semibold">تواصل معنا</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main id="app-content" class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8"></main>
+
+  <!-- Order Confirmation / Invoice Modal -->
+  <div id="modal-overlay" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div id="modal-box" class="bg-white rounded-2xl shadow-xl max-w-lg w-full p-6 fade-in max-h-[90vh] overflow-y-auto"></div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 mt-auto">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-500">
+      <div class="flex items-center gap-2">
+        <span class="font-bold text-slate-800">منصة الخدمات الإلكترونية</span>
+        <span>•</span>
+        <span>تنفيذ سريع، أسعار واضحة، وثقة تامة</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-4">
+        <button onclick="navigate('services')" class="hover:text-brand-700 transition">دليل الخدمات</button>
+        <button onclick="navigate('order')" class="hover:text-brand-700 transition">اطلب خدمة</button>
+        <button onclick="navigate('faq')" class="hover:text-brand-700 transition">السياسات والأسئلة</button>
+        <button onclick="navigate('contact')" class="hover:text-brand-700 transition">تواصل معنا</button>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // ====== Data Model (Grounded in the user's project study) ======
+    const CATEGORIES = [
+      { id: 'all', label: 'جميع الخدمات', icon: 'grid' },
+      { id: 'admin', label: 'إدارية ورقمية يومية', icon: 'file-text' },
+      { id: 'students', label: 'الطلاب والباحثين', icon: 'graduation-cap' },
+      { id: 'business', label: 'الأعمال والمتاجر', icon: 'briefcase' },
+      { id: 'tech', label: 'تقنية ودفع رقمي', icon: 'cpu' },
+    ];
+
+    const SERVICES = [
+      {
+        id: 'cv-design',
+        category: 'admin',
+        title: 'إعداد سيرة ذاتية احترافية (CV)',
+        desc: 'تصميم وتنسيق سيرة ذاتية حديثة متوافقة مع أنظمة التوظيف بصيغة PDF قابلة للتعديل.',
+        basePrice: 1200,
+        days: 2,
+        revisions: 2,
+        includes: ['تصميم احترافي متجاوب', 'نسخة PDF عالية الجودة', 'تعديلان مجانيان']
+      },
+      {
+        id: 'forms-booking',
+        category: 'admin',
+        title: 'تعبئة النماذج وحجز المواعيد',
+        desc: 'تعبئة الاستمارات الإلكترونية الرسمية بدقة، وحجز المواعيد عبر المنصات الرقمية.',
+        basePrice: 800,
+        days: 1,
+        revisions: 1,
+        includes: ['مراجعة دقيقة للبيانات', 'تأكيد الحجز بصيغة PDF', 'متابعة فورية']
+      },
+      {
+        id: 'pdf-format',
+        category: 'admin',
+        title: 'تنسيق الوثائق والرسائل الرسمية',
+        desc: 'صياغة وتنسيق الرسائل الإدارية، دمج وتقسيم وضغط ملفات PDF باحترافية.',
+        basePrice: 700,
+        days: 1,
+        revisions: 2,
+        includes: ['صياغة إدارية سليمة', 'تنسيق موحد للطباعة', 'تسليم بصيغتي Word وPDF']
+      },
+      {
+        id: 'thesis-format',
+        category: 'students',
+        title: 'تنسيق المذكرات والبحوث الجامعية',
+        desc: 'تنسيق شامل وفق المعايير الأكاديمية: الفهرس التلقائي، التهميش، الجداول، والترقيم.',
+        basePrice: 2500,
+        days: 3,
+        revisions: 2,
+        includes: ['فهرس آلي للعناوين والجداول', 'ضبط الهوامش والمراجع', 'مراجعة نهائية قبل الطباعة']
+      },
+      {
+        id: 'ppt-slides',
+        category: 'students',
+        title: 'إعداد العروض التقديمية (PowerPoint / Canva)',
+        desc: 'تحويل محتوى البحث أو المشروع إلى عرض تقديمي جذاب ومنظم للمناقشة.',
+        basePrice: 1800,
+        days: 2,
+        revisions: 2,
+        includes: ['تصميم متناسق للشرائح', 'رسوم بيانية وأيقونات', 'ملف قابل للتعديل + PDF']
+      },
+      {
+        id: 'proofreading',
+        category: 'students',
+        title: 'الترجمة الأولية والتدقيق اللغوي',
+        desc: 'تدقيق نحوي وإملائي للنصوص الأكاديمية أو ترجمة أولية واضحة للمستندات.',
+        basePrice: 1500,
+        days: 2,
+        revisions: 1,
+        includes: ['تصحيح الأخطاء اللغوية', 'تحسين الصياغة والأسلوب', 'تسليم ملفين (مصمم ومعدل)']
+      },
+      {
+        id: 'brand-social',
+        category: 'business',
+        title: 'هوية بصرية بسيطة ومنشورات سوشيال ميديا',
+        desc: 'تصميم شعار مبدئي، ألوان الهوية، وحزمة قوالب لمنشورات مواقع التواصل.',
+        basePrice: 3500,
+        days: 4,
+        revisions: 2,
+        includes: ['شعار بسيط ودليل ألوان', '5 قوالب منشورات جاهزة', 'ملفات عالية الدقة']
+      },
+      {
+        id: 'landing-page',
+        category: 'business',
+        title: 'إعداد صفحة هبوط أو متجر بسيط',
+        desc: 'صفحة تعريفية احترافية لنشاطك التجاري مع نموذج طلب سريع وروابط التواصل.',
+        basePrice: 6000,
+        days: 5,
+        revisions: 2,
+        includes: ['تصميم متجاوب للهاتف والحاسوب', 'نموذج طلب مباشر', 'ربط قنوات التواصل']
+      },
+      {
+        id: 'tech-subs',
+        category: 'tech',
+        title: 'تفعيل اشتراكات رقمية وأدوات عمل عن بُعد',
+        desc: 'ربط وتفعيل الأدوات الرقمية والاشتراكات السحابية والبريد الاحترافي بشروط واضحة.',
+        basePrice: 1500,
+        days: 1,
+        revisions: 1,
+        includes: ['إعداد وتفعيل الحساب', 'شرح طريقة الاستخدام', 'دعم تقني أولي']
+      }
+    ];
+
+    const PACKAGES = [
+      { id: 'basic', label: 'الباقة الأساسية', multiplier: 1, extraDays: 0, desc: 'التنفيذ القياسي وفق المدة المحددة' },
+      { id: 'express', label: 'الباقة السريعة (أولوية)', multiplier: 1.35, extraDays: -1, desc: 'أولوية قصوى وتسليم مستعجل (+35%)' },
+      { id: 'complete', label: 'الباقة المتكاملة', multiplier: 1.6, extraDays: 0, desc: 'تنفيذ شامل + تعديلات إضافية ومتابعة (+60%)' }
+    ];
+
+    const WORKFLOW_STEPS = [
+      { num: '01', title: 'استقبال الطلب', desc: 'يصل طلبك عبر المنصة متضمناً اختيار الخدمة والملفات والملاحظات.', icon: 'inbox' },
+      { num: '02', title: 'المراجعة والتأكيد', desc: 'نراجع وضوح المطلوب ونؤكد السعر النهائي والمدة وطريقة الدفع.', icon: 'check-circle-2' },
+      { num: '03', title: 'التنفيذ باحترافية', desc: 'إنجاز العمل وفق معايير الجودة المتفق عليها مع الحفاظ على سرية الملفات.', icon: 'sparkles' },
+      { num: '04', title: 'التسليم والمراجعة', desc: 'تسليم الملف النهائي مع إتاحة جولة تعديل محددة حسب سياسة الخدمة.', icon: 'send' },
+      { num: '05', title: 'الأرشفة والمتابعة', desc: 'حفظ سجل الطلب، حذف الملفات الحساسة بعد المدة المحددة، وطلب تقييمك.', icon: 'archive' }
+    ];
+
+    const FAQS = [
+      {
+        q: 'متى يبدأ احتساب مدة التسليم؟',
+        a: 'يبدأ عدّاد مدة التسليم فور اكتمال استلام كافة البيانات والملفات المطلوبة من العميل وتأكيد الدفع أو العربون، لتجنب أي تأخير ناتج عن نقص المعلومات.'
+      },
+      {
+        q: 'كم عدد التعديلات المشمولة في السعر؟',
+        a: 'تتضمن كل خدمة عدداً محدداً وواضحاً من جولات التعديل (غالباً جولة إلى جولتين) مذكوراً في دليل الخدمات، وذلك لضمان سرعة التسليم ومنع التعديلات المفتوحة.'
+      },
+      {
+        q: 'كيف يتم التعامل مع خصوصية ملفاتي وبياناتي؟',
+        a: 'نلتزم بالسرية التامة لجميع الوثائق والبيانات الشخصية، ويتم حذف ملفات العملاء الحساسة نهائياً بعد انقضاء فترة محددة من إتمام التسليم.'
+      },
+      {
+        q: 'ما هي شروط وطرق الدفع؟',
+        a: 'يتم الاتفاق على الدفع الكلي أو دفع عربون مسبق قبل الشروع في التنفيذ لضمان الجدية، عبر قنوات الدفع الإلكترونية أو البريدية المتاحة محلياً.'
+      }
+    ];
+
+    const TESTIMONIALS = [
+      { name: 'أمين ب.', role: 'طالب ماستر', text: 'تم تنسيق مذكرة التخرج باحترافية عالية وفي الموعد المحدد دون أي أخطاء في الفهرسة.' },
+      { name: 'سارة م.', role: 'صاحبة متجر إلكتروني', text: 'وضوح الأسعار والحاسبة الفورية سهّلا عليّ طلب قوالب السوشيال ميديا وتنفيذها بسرعة.' },
+      { name: 'كريم د.', role: 'باحث عن عمل', text: 'سيرة ذاتية مرتبة ورسالة تحفيزية ساعدتني في التقديم لعدة شركات بثقة.' }
+    ];
+
+    // ====== App State ======
+    const defaultOrders = [
+      {
+        id: 'ORD-1021',
+        clientName: 'ياسين بن علي',
+        contact: '0550123456',
+        serviceId: 'thesis-format',
+        serviceTitle: 'تنسيق المذكرات والبحوث الجامعية',
+        packageId: 'basic',
+        packageLabel: 'الباقة الأساسية',
+        price: 2500,
+        days: 3,
+        files: ['مذكرة_التخرج_مسودة.docx'],
+        notes: 'تضمين فهرس الجداول والأشكال حسب دليل الجامعة.',
+        status: 'قيد التنفيذ',
+        createdAt: '2026-12-14'
+      },
+      {
+        id: 'ORD-1022',
+        clientName: 'نور الهدى',
+        contact: 'noor@example.com',
+        serviceId: 'cv-design',
+        serviceTitle: 'إعداد سيرة ذاتية احترافية (CV)',
+        packageId: 'express',
+        packageLabel: 'الباقة السريعة (أولوية)',
+        price: 1620,
+        days: 1,
+        files: ['معلومات_السيرة.pdf'],
+        notes: 'باللغة الفرنسية والعربية.',
+        status: 'مكتمل',
+        createdAt: '2026-12-13'
+      }
+    ];
+
+    function loadOrders() {
+      try {
+        const saved = localStorage.getItem('emad_platform_orders');
+        return saved ? JSON.parse(saved) : defaultOrders;
+      } catch (e) {
+        return defaultOrders;
+      }
+    }
+
+    function saveOrders() {
+      try {
+        localStorage.setItem('emad_platform_orders', JSON.stringify(state.orders));
+      } catch (e) {}
+    }
+
+    const state = {
+      page: 'home',
+      selectedCategory: 'all',
+      searchQuery: '',
+      orderForm: {
+        serviceId: SERVICES[0].id,
+        packageId: 'basic',
+        clientName: '',
+        contact: '',
+        notes: '',
+        files: []
+      },
+      openFaq: 0,
+      adminFilter: 'الكل',
+      trackQuery: '',
+      orders: loadOrders()
+    };
+
+    // ====== Helpers ======
+    function formatDZD(amount) {
+      return Math.round(amount).toLocaleString('fr-DZ') + ' دج';
+    }
+
+    function calcOrderQuote(serviceId, packageId) {
+      const svc = SERVICES.find(s => s.id === serviceId) || SERVICES[0];
+      const pkg = PACKAGES.find(p => p.id === packageId) || PACKAGES[0];
+      const price = Math.round((svc.basePrice * pkg.multiplier) / 10) * 10;
+      const days = Math.max(1, svc.days + pkg.extraDays);
+      return { svc, pkg, price, days };
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = type === 'success'
+        ? 'bg-brand-700 text-white'
+        : type === 'error'
+          ? 'bg-rose-600 text-white'
+          : 'bg-slate-800 text-white';
+      toast.className = `${colors} px-4 py-3 rounded-xl shadow-lg text-sm font-semibold flex items-center gap-2 fade-in`;
+      toast.innerHTML = `<i data-lucide="${type === 'error' ? 'alert-circle' : 'check-circle'}" class="w-4 h-4 shrink-0"></i><span>${message}</span>`;
+      container.appendChild(toast);
+      lucide.createIcons();
+      setTimeout(() => toast.remove(), 3500);
+    }
+
+    function openModal(html) {
+      const overlay = document.getElementById('modal-overlay');
+      const box = document.getElementById('modal-box');
+      box.innerHTML = html;
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeModal() {
+      const overlay = document.getElementById('modal-overlay');
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+    }
+
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobile-menu');
+      menu.classList.toggle('hidden');
+    }
+
+    function navigate(page, preselectServiceId = null) {
+      state.page = page;
+      if (preselectServiceId) {
+        state.orderForm.serviceId = preselectServiceId;
+      }
+      document.getElementById('mobile-menu').classList.add('hidden');
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateNavActive() {
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const target = btn.getAttribute('data-nav');
+        if (target === state.page && target !== 'admin') {
+          btn.classList.add('bg-brand-50', 'text-brand-700');
+          btn.classList.remove('text-slate-600', 'hover:bg-slate-100');
+        } else if (target !== 'admin') {
+          btn.classList.remove('bg-brand-50', 'text-brand-700');
+          btn.classList.add('text-slate-600', 'hover:bg-slate-100');
+        }
+      });
+      const pendingCount = state.orders.filter(o => o.status !== 'مكتمل').length;
+      document.getElementById('admin-badge').textContent = pendingCount;
+    }
+
+    // ====== Page Renderers ======
+    function renderHome() {
+      return `
+        <div class="space-y-12 fade-in">
+          <!-- Hero -->
+          <section class="relative overflow-hidden rounded-3xl bg-gradient-to-bl from-brand-800 via-brand-700 to-slate-900 text-white p-6 sm:p-10 shadow-lg">
+            <div class="max-w-2xl space-y-5 relative z-10">
+              <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-brand-100 text-xs font-bold">
+                <i data-lucide="zap" class="w-3.5 h-3.5"></i>
+                منصة خدمات إلكترونية متكاملة
+              </span>
+              <h1 class="text-2xl sm:text-4xl font-extrabold leading-snug">
+                خدماتك الرقمية والإدارية والأكاديمية بدقة وسرعة وأسعار واضحة
+              </h1>
+              <p class="text-brand-50/90 text-sm sm:text-base leading-relaxed">
+                نوفر للأفراد والطلبة وأصحاب المشاريع الصغيرة واجهة موثوقة لطلب الخدمات ومتابعتها عبر حاسبة فورية ونظام تأكيد مباشر.
+              </p>
+              <div class="flex flex-wrap gap-3 pt-1">
+                <button onclick="navigate('order')" class="px-5 py-3 rounded-xl bg-brand-500 hover:bg-brand-200 hover:text-brand-900 text-slate-900 font-extrabold text-sm transition flex items-center gap-2 shadow">
+                  <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                  اطلب خدمة الآن
+                </button>
+                <button onclick="navigate('services')" class="px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-sm transition flex items-center gap-2">
+                  <i data-lucide="list" class="w-4 h-4"></i>
+                  استعرض الأسعار والباقات
+                </button>
+              </div>
+            </div>
+            <!-- Decorative circles -->
+            <div class="hidden md:block absolute -left-12 -bottom-12 w-64 h-64 rounded-full bg-brand-500/20 blur-2xl"></div>
+            <div class="hidden md:block absolute left-16 top-8 w-32 h-32 rounded-full border-4 border-brand-500/25"></div>
+          </section>
+
+          <!-- Top Service Categories -->
+          <section class="space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+              <div>
+                <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">أبرز مجالات الخدمات</h2>
+                <p class="text-sm text-slate-500">باقات مركزة تغطي احتياجاتك اليومية والأكاديمية والتجارية</p>
+              </div>
+              <button onclick="navigate('services')" class="text-sm font-bold text-brand-700 hover:text-brand-800 flex items-center gap-1">
+                <span>عرض الدليل الكامل</span>
+                <i data-lucide="arrow-left" class="w-4 h-4"></i>
+              </button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              ${CATEGORIES.filter(c => c.id !== 'all').map(cat => {
+                const count = SERVICES.filter(s => s.category === cat.id).length;
+                return `
+                  <button onclick="state.selectedCategory='${cat.id}'; navigate('services')" class="text-right bg-white p-5 rounded-2xl border border-slate-200 hover:border-brand-500 hover:shadow-md transition group">
+                    <div class="w-11 h-11 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center mb-3 group-hover:bg-brand-600 group-hover:text-white transition">
+                      <i data-lucide="${cat.icon}" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="font-bold text-slate-900 text-base mb-1">${cat.label}</h3>
+                    <p class="text-xs text-slate-500">${count} خدمات جاهزة للطلب الفوري</p>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </section>
+
+          <!-- Why Choose Us -->
+          <section class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-6">
+            <div class="text-center max-w-xl mx-auto space-y-1">
+              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">لماذا تختار منصتنا؟</h2>
+              <p class="text-sm text-slate-500">ركائز العمل التي نضمنها في كل طلب</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div class="p-4 rounded-2xl bg-slate-50 space-y-2">
+                <i data-lucide="calculator" class="w-6 h-6 text-brand-600"></i>
+                <h3 class="font-bold text-slate-900">وضوح الأسعار</h3>
+                <p class="text-xs text-slate-600 leading-relaxed">حاسبة فورية تعرض التكلفة والمدة وعدد التعديلات قبل تأكيد الطلب.</p>
+              </div>
+              <div class="p-4 rounded-2xl bg-slate-50 space-y-2">
+                <i data-lucide="clock" class="w-6 h-6 text-brand-600"></i>
+                <h3 class="font-bold text-slate-900">سرعة التنفيذ</h3>
+                <p class="text-xs text-slate-600 leading-relaxed">خيارات تسليم قياسية أو مستعجلة مع متابعة دقيقة لمراحل الإنجاز.</p>
+              </div>
+              <div class="p-4 rounded-2xl bg-slate-50 space-y-2">
+                <i data-lucide="shield-check" class="w-6 h-6 text-brand-600"></i>
+                <h3 class="font-bold text-slate-900">سرية وأمان</h3>
+                <p class="text-xs text-slate-600 leading-relaxed">حماية تامة للوثائق وحذف الملفات الحساسة بعد إتمام التسليم.</p>
+              </div>
+              <div class="p-4 rounded-2xl bg-slate-50 space-y-2">
+                <i data-lucide="refresh-cw" class="w-6 h-6 text-brand-600"></i>
+                <h3 class="font-bold text-slate-900">تعديلات مضمونة</h3>
+                <p class="text-xs text-slate-600 leading-relaxed">جولات مراجعة وتعديل محددة وواضحة تضمن مطابقة النتيجة لتوقعاتك.</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- Order Tracking Quick Box + Testimonials -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="bg-brand-900 text-white rounded-3xl p-6 space-y-4 flex flex-col justify-between">
+              <div class="space-y-2">
+                <h3 class="text-lg font-extrabold flex items-center gap-2">
+                  <i data-lucide="search" class="w-5 h-5 text-brand-500"></i>
+                  تتبّع حالة طلبك
+                </h3>
+                <p class="text-xs text-brand-100">أدخل رقم الطلب (مثال: ORD-1021 أو ORD-1022) لمعرفة حالته فوراً.</p>
+              </div>
+              <div class="space-y-2">
+                <input id="home-track-input" type="text" value="${state.trackQuery}" placeholder="أدخل رقم الطلب..." class="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white placeholder-brand-200 text-sm focus:outline-none focus:border-brand-500" />
+                <button onclick="trackOrderFromHome()" class="w-full py-2.5 rounded-xl bg-brand-500 hover:bg-brand-200 text-slate-900 font-bold text-sm transition">تحقق الآن</button>
+              </div>
+              <div id="home-track-result" class="text-xs"></div>
+            </div>
+
+            <div class="lg:col-span-2 bg-white rounded-3xl border border-slate-200 p-6 space-y-4">
+              <h3 class="text-lg font-extrabold text-slate-900">آراء العملاء</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                ${TESTIMONIALS.map(t => `
+                  <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100 space-y-2">
+                    <div class="flex items-center gap-1 text-amber-400">
+                      <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
+                      <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
+                      <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
+                      <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
+                      <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
+                    </div>
+                    <p class="text-xs text-slate-700 leading-relaxed">"${t.text}"</p>
+                    <div class="pt-1">
+                      <div class="text-xs font-bold text-slate-900">${t.name}</div>
+                      <div class="text-[11px] text-slate-500">${t.role}</div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function trackOrderFromHome() {
+      const val = document.getElementById('home-track-input').value.trim().toUpperCase();
+      state.trackQuery = val;
+      const box = document.getElementById('home-track-result');
+      if (!val) {
+        box.innerHTML = `<span class="text-amber-300">يرجى إدخال رقم الطلب أولاً.</span>`;
+        return;
+      }
+      const found = state.orders.find(o => o.id.toUpperCase() === val);
+      if (!found) {
+        box.innerHTML = `<span class="text-rose-300">لم يتم العثور على طلب بالرقم ${val}.</span>`;
+      } else {
+        box.innerHTML = `
+          <div class="p-3 rounded-xl bg-white/10 space-y-1">
+            <div class="font-bold text-brand-200">${found.serviceTitle}</div>
+            <div>الحالة الحالية: <span class="font-extrabold text-white">${found.status}</span></div>
+          </div>
+        `;
+      }
+    }
+
+    function renderServices() {
+      const filtered = SERVICES.filter(s => {
+        const matchCat = state.selectedCategory === 'all' || s.category === state.selectedCategory;
+        const q = state.searchQuery.trim().toLowerCase();
+        const matchQ = !q || s.title.toLowerCase().includes(q) || s.desc.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      return `
+        <div class="space-y-6 fade-in">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <h1 class="text-2xl font-extrabold text-slate-900">دليل الخدمات والأسعار</h1>
+              <p class="text-sm text-slate-500">أسعار استرشادية واضحة، مع تفاصيل المدة وعدد التعديلات المشمولة</p>
+            </div>
+            <div class="relative w-full md:w-72">
+              <input type="text" value="${state.searchQuery}" oninput="state.searchQuery=this.value; render();" placeholder="ابحث عن خدمة..." class="w-full pr-10 pl-3 py-2.5 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:border-brand-600" />
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute right-3.5 top-3"></i>
+            </div>
+          </div>
+
+          <!-- Category Filter -->
+          <div class="flex flex-wrap gap-2">
+            ${CATEGORIES.map(cat => {
+              const active = state.selectedCategory === cat.id;
+              return `
+                <button onclick="state.selectedCategory='${cat.id}'; render();" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition ${active ? 'bg-brand-600 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'}">
+                  <i data-lucide="${cat.icon}" class="w-4 h-4"></i>
+                  <span>${cat.label}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Grid -->
+          ${filtered.length === 0 ? `
+            <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-2">
+              <i data-lucide="search-x" class="w-8 h-8 text-slate-400 mx-auto"></i>
+              <p class="font-bold text-slate-700">لا توجد خدمات مطابقة لبحثك</p>
+              <button onclick="state.selectedCategory='all'; state.searchQuery=''; render();" class="text-sm text-brand-700 font-bold underline">إعادة ضبط الفلتر</button>
+            </div>
+          ` : `
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              ${filtered.map(svc => `
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col justify-between hover:shadow-md transition">
+                  <div class="space-y-3">
+                    <div class="flex items-start justify-between gap-2">
+                      <h3 class="font-extrabold text-slate-900 text-base leading-snug">${svc.title}</h3>
+                      <span class="shrink-0 px-2.5 py-1 rounded-lg bg-brand-50 text-brand-700 text-xs font-extrabold">${formatDZD(svc.basePrice)}</span>
+                    </div>
+                    <p class="text-xs text-slate-600 leading-relaxed">${svc.desc}</p>
+                    <ul class="space-y-1.5 pt-1">
+                      ${svc.includes.map(item => `
+                        <li class="text-xs text-slate-700 flex items-center gap-1.5">
+                          <i data-lucide="check" class="w-3.5 h-3.5 text-brand-600 shrink-0"></i>
+                          <span>${item}</span>
+                        </li>
+                      `).join('')}
+                    </ul>
+                  </div>
+                  <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
+                    <div class="text-xs text-slate-500 flex items-center gap-3">
+                      <span class="flex items-center gap-1"><i data-lucide="clock" class="w-3.5 h-3.5"></i> ${svc.days} يوم</span>
+                      <span class="flex items-center gap-1"><i data-lucide="repeat" class="w-3.5 h-3.5"></i> ${svc.revisions} تعديل</span>
+                    </div>
+                    <button onclick="navigate('order', '${svc.id}')" class="px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition">
+                      اطلب الآن
+                    </button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function renderOrder() {
+      const quote = calcOrderQuote(state.orderForm.serviceId, state.orderForm.packageId);
+
+      return `
+        <div class="space-y-6 fade-in">
+          <div>
+            <h1 class="text-2xl font-extrabold text-slate-900">طلب خدمة جديدة</h1>
+            <p class="text-sm text-slate-500">اختر الخدمة والباقة وسيظهر لك السعر والمدة فوراً قبل الإرسال</p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+            <!-- Form -->
+            <form onsubmit="submitOrder(event)" class="lg:col-span-2 bg-white rounded-3xl border border-slate-200 p-6 space-y-5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1.5">الاسم الكامل *</label>
+                  <input type="text" required value="${state.orderForm.clientName}" oninput="state.orderForm.clientName=this.value" placeholder="مثال: أحمد بن عمر" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-brand-600" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1.5">رقم الهاتف أو البريد الإلكتروني *</label>
+                  <input type="text" required value="${state.orderForm.contact}" oninput="state.orderForm.contact=this.value" placeholder="0550... أو email@domain.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-brand-600" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">نوع الخدمة المطلوبة *</label>
+                <select onchange="state.orderForm.serviceId=this.value; render();" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:border-brand-600">
+                  ${SERVICES.map(s => `<option value="${s.id}" ${s.id === state.orderForm.serviceId ? 'selected' : ''}>${s.title} (${formatDZD(s.basePrice)})</option>`).join('')}
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-2">الباقة ومستوى الأولوية</label>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  ${PACKAGES.map(pkg => {
+                    const active = state.orderForm.packageId === pkg.id;
+                    return `
+                      <button type="button" onclick="state.orderForm.packageId='${pkg.id}'; render();" class="text-right p-3.5 rounded-xl border transition ${active ? 'border-brand-600 bg-brand-50 ring-1 ring-brand-600' : 'border-slate-200 hover:bg-slate-50'}">
+                        <div class="font-bold text-xs text-slate-900">${pkg.label}</div>
+                        <div class="text-[11px] text-slate-500 mt-1">${pkg.desc}</div>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+
+              <!-- File Upload -->
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">رفع الملفات المطلوبة (اختياري)</label>
+                <label class="flex flex-col items-center justify-center border-2 border-dashed border-slate-300 rounded-2xl p-5 cursor-pointer hover:border-brand-500 hover:bg-brand-50/30 transition">
+                  <i data-lucide="upload-cloud" class="w-7 h-7 text-brand-600 mb-1"></i>
+                  <span class="text-xs font-bold text-slate-700">اضغط لاختيار الملفات (PDF, DOCX, صور...)</span>
+                  <input type="file" multiple onchange="handleFileSelect(this)" class="hidden" />
+                </label>
+                ${state.orderForm.files.length > 0 ? `
+                  <div class="mt-2.5 flex flex-wrap gap-2">
+                    ${state.orderForm.files.map((f, idx) => `
+                      <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-slate-100 text-xs font-semibold text-slate-700">
+                        <i data-lucide="paperclip" class="w-3.5 h-3.5 text-brand-600"></i>
+                        <span>${f}</span>
+                        <button type="button" onclick="state.orderForm.files.splice(${idx},1); render();" class="text-rose-500 hover:text-rose-700">&times;</button>
+                      </span>
+                    `).join('')}
+                  </div>
+                ` : ''}
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">ملاحظات وتفاصيل إضافية</label>
+                <textarea rows="3" oninput="state.orderForm.notes=this.value" placeholder="اكتب أي تعليمات خاصة بالتنسيق، اللغة، أو الموعد..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-brand-600">${state.orderForm.notes}</textarea>
+              </div>
+
+              <button type="submit" class="w-full py-3.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-extrabold text-sm transition flex items-center justify-center gap-2 shadow">
+                <i data-lucide="send" class="w-4 h-4"></i>
+                تأكيد وإرسال الطلب
+              </button>
+            </form>
+
+            <!-- Instant Calculator Summary -->
+            <aside class="bg-white rounded-3xl border border-slate-200 p-6 space-y-5 sticky top-24">
+              <div class="flex items-center gap-2 text-brand-700 font-extrabold text-base">
+                <i data-lucide="calculator" class="w-5 h-5"></i>
+                <span>ملخص وحاسبة الطلب الفورية</span>
+              </div>
+
+              <div class="space-y-3 text-sm">
+                <div class="flex justify-between gap-2 pb-2 border-b border-slate-100">
+                  <span class="text-slate-500">الخدمة:</span>
+                  <span class="font-bold text-slate-900 text-left">${quote.svc.title}</span>
+                </div>
+                <div class="flex justify-between gap-2 pb-2 border-b border-slate-100">
+                  <span class="text-slate-500">الباقة:</span>
+                  <span class="font-bold text-slate-900">${quote.pkg.label}</span>
+                </div>
+                <div class="flex justify-between gap-2 pb-2 border-b border-slate-100">
+                  <span class="text-slate-500">مدة التنفيذ المتوقعة:</span>
+                  <span class="font-bold text-brand-700">${quote.days} ${quote.days === 1 ? 'يوم واحد' : 'أيام'}</span>
+                </div>
+                <div class="flex justify-between gap-2 pb-2 border-b border-slate-100">
+                  <span class="text-slate-500">التعديلات المشمولة:</span>
+                  <span class="font-bold text-slate-900">${quote.svc.revisions + (quote.pkg.id === 'complete' ? 2 : 0)} جولات</span>
+                </div>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-brand-50 border border-brand-200 flex items-center justify-between">
+                <span class="font-bold text-brand-900 text-sm">التكلفة التقديرية</span>
+                <span class="text-2xl font-extrabold text-brand-700">${formatDZD(quote.price)}</span>
+              </div>
+
+              <p class="text-[11px] text-slate-500 leading-relaxed">
+                ملاحظة: يبدأ احتساب مدة التسليم فور اكتمال استلام الملفات المطلوبة وتأكيد الطلب.
+              </p>
+            </aside>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleFileSelect(input) {
+      const names = Array.from(input.files).map(f => f.name);
+      state.orderForm.files = [...state.orderForm.files, ...names];
+      render();
+    }
+
+    function submitOrder(e) {
+      e.preventDefault();
+      const quote = calcOrderQuote(state.orderForm.serviceId, state.orderForm.packageId);
+      const newId = 'ORD-' + (1023 + state.orders.length);
+      const newOrder = {
+        id: newId,
+        clientName: state.orderForm.clientName.trim(),
+        contact: state.orderForm.contact.trim(),
+        serviceId: quote.svc.id,
+        serviceTitle: quote.svc.title,
+        packageId: quote.pkg.id,
+        packageLabel: quote.pkg.label,
+        price: quote.price,
+        days: quote.days,
+        files: state.orderForm.files.length ? [...state.orderForm.files] : ['بدون مرفقات'],
+        notes: state.orderForm.notes.trim() || 'لا توجد ملاحظات إضافية',
+        status: 'جديد',
+        createdAt: new Date().toISOString().slice(0, 10)
+      };
+      state.orders.unshift(newOrder);
+      saveOrders();
+
+      state.orderForm.clientName = '';
+      state.orderForm.contact = '';
+      state.orderForm.notes = '';
+      state.orderForm.files = [];
+
+      render();
+      showToast(`تم استلام طلبك بنجاح برقم ${newId}`);
+
+      openModal(`
+        <div class="space-y-4 text-center">
+          <div class="w-14 h-14 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center mx-auto">
+            <i data-lucide="check-circle-2" class="w-8 h-8"></i>
+          </div>
+          <h3 class="text-xl font-extrabold text-slate-900">تم تأكيد استلام طلبك!</h3>
+          <p class="text-sm text-slate-600">احتفظ برقم المتابعة التالي لمعرفة حالة التنفيذ أو التواصل معنا:</p>
+          <div class="py-3 px-4 rounded-xl bg-slate-100 font-extrabold text-lg text-brand-700 tracking-wider">${newId}</div>
+          <div class="text-right bg-slate-50 rounded-xl p-4 text-xs space-y-1.5 text-slate-700">
+            <div><span class="font-bold">الخدمة:</span> ${newOrder.serviceTitle}</div>
+            <div><span class="font-bold">الباقة:</span> ${newOrder.packageLabel}</div>
+            <div><span class="font-bold">التكلفة:</span> ${formatDZD(newOrder.price)} • <span class="font-bold">المدة:</span> ${newOrder.days} يوم</div>
+          </div>
+          <div class="flex gap-2 pt-2">
+            <button onclick="closeModal(); navigate('admin');" class="flex-1 py-2.5 rounded-xl bg-brand-600 text-white font-bold text-sm hover:bg-brand-700 transition">عرض في لوحة الإدارة</button>
+            <button onclick="closeModal(); navigate('home');" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm hover:bg-slate-200 transition">العودة للرئيسية</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function renderAbout() {
+      return `
+        <div class="space-y-8 fade-in">
+          <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-3">
+            <h1 class="text-2xl font-extrabold text-slate-900">من نحن وكيف نعمل</h1>
+            <p class="text-sm text-slate-600 leading-relaxed max-w-3xl">
+              منصة الخدمات الإلكترونية مشروع رقمي بإدارة عماد الدين، يهدف إلى تسهيل الخدمات الإدارية والأكاديمية والتجارية للأفراد والطلبة وأصحاب المشاريع الصغيرة ضمن مسار عمل واضح يضمن الجودة والالتزام بالمواعيد.
+            </p>
+          </div>
+
+          <!-- 5 Workflow Steps -->
+          <section class="space-y-4">
+            <h2 class="text-xl font-extrabold text-slate-900">دورة العمل اليومية (من الطلب إلى التسليم)</h2>
+            <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
+              ${WORKFLOW_STEPS.map(step => `
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-extrabold text-brand-700 bg-brand-50 px-2.5 py-1 rounded-lg">${step.num}</span>
+                    <i data-lucide="${step.icon}" class="w-5 h-5 text-brand-600"></i>
+                  </div>
+                  <h3 class="font-bold text-slate-900 text-sm">${step.title}</h3>
+                  <p class="text-xs text-slate-600 leading-relaxed">${step.desc}</p>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <!-- Risk & Privacy Commitments -->
+          <section class="bg-brand-50 border border-brand-200 rounded-3xl p-6 sm:p-8 grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div class="space-y-1.5">
+              <h3 class="font-extrabold text-brand-900 text-sm flex items-center gap-2">
+                <i data-lucide="calendar-check" class="w-4 h-4"></i>
+                التزام المواعيد
+              </h3>
+              <p class="text-xs text-brand-800 leading-relaxed">يرتبط بدء عدّاد مدة التسليم باكتمال استلام الملفات المطلوبة لتفادي أي تأخير.</p>
+            </div>
+            <div class="space-y-1.5">
+              <h3 class="font-extrabold text-brand-900 text-sm flex items-center gap-2">
+                <i data-lucide="sliders" class="w-4 h-4"></i>
+                سياسة التعديلات
+              </h3>
+              <p class="text-xs text-brand-800 leading-relaxed">عدد جولات التعديل المشمول في السعر محدد مسبقاً في صفحة كل خدمة.</p>
+            </div>
+            <div class="space-y-1.5">
+              <h3 class="font-extrabold text-brand-900 text-sm flex items-center gap-2">
+                <i data-lucide="lock" class="w-4 h-4"></i>
+                الخصوصية وحماية البيانات
+              </h3>
+              <p class="text-xs text-brand-800 leading-relaxed">تُحفظ الملفات بسرية تامة وتُحذف الوثائق الحساسة بعد فترة محددة من التسليم.</p>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function renderFaq() {
+      return `
+        <div class="max-w-3xl mx-auto space-y-6 fade-in">
+          <div class="text-center space-y-1">
+            <h1 class="text-2xl font-extrabold text-slate-900">الأسئلة الشائعة</h1>
+            <p class="text-sm text-slate-500">إجابات واضحة حول الدفع، التعديلات، الخصوصية، ومواعيد التسليم</p>
+          </div>
+          <div class="space-y-3">
+            ${FAQS.map((item, idx) => {
+              const isOpen = state.openFaq === idx;
+              return `
+                <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+                  <button onclick="state.openFaq = state.openFaq === ${idx} ? -1 : ${idx}; render();" class="w-full px-5 py-4 text-right flex items-center justify-between gap-3 font-bold text-slate-900 text-sm hover:bg-slate-50 transition">
+                    <span>${item.q}</span>
+                    <i data-lucide="${isOpen ? 'chevron-up' : 'chevron-down'}" class="w-4 h-4 text-brand-600 shrink-0"></i>
+                  </button>
+                  ${isOpen ? `<div class="px-5 pb-4 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3">${item.a}</div>` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderContact() {
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 fade-in">
+          <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-6">
+            <div>
+              <h1 class="text-2xl font-extrabold text-slate-900">تواصل معنا</h1>
+              <p class="text-sm text-slate-500 mt-1">قنوات الاتصال المباشر وساعات العمل للاستفسارات والطلبات الخاصة</p>
+            </div>
+            <div class="space-y-4 text-sm">
+              <div class="flex items-start gap-3 p-3.5 rounded-2xl bg-slate-50">
+                <i data-lucide="clock" class="w-5 h-5 text-brand-600 mt-0.5"></i>
+                <div>
+                  <div class="font-bold text-slate-900">ساعات العمل</div>
+                  <div class="text-xs text-slate-600">من السبت إلى الخميس: 08:30 صباحاً – 20:00 مساءً</div>
+                </div>
+              </div>
+              <div class="flex items-start gap-3 p-3.5 rounded-2xl bg-slate-50">
+                <i data-lucide="mail" class="w-5 h-5 text-brand-600 mt-0.5"></i>
+                <div>
+                  <div class="font-bold text-slate-900">البريد الإلكتروني الاحترافي</div>
+                  <div class="text-xs text-slate-600 font-mono">contact@e-services-platform.dz</div>
+                </div>
+              </div>
+              <div class="flex items-start gap-3 p-3.5 rounded-2xl bg-slate-50">
+                <i data-lucide="message-square" class="w-5 h-5 text-brand-600 mt-0.5"></i>
+                <div>
+                  <div class="font-bold text-slate-900">الدعم السريع</div>
+                  <div class="text-xs text-slate-600">متاح عبر نموذج الرسائل أو بمتابعة رقم الطلب مباشرة</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <form onsubmit="submitContact(event)" class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-4">
+            <h2 class="text-lg font-extrabold text-slate-900">أرسل استفساراً سريعاً</h2>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">الاسم *</label>
+              <input id="contact-name" type="text" required placeholder="اسمك الكريم" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-brand-600" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">البريد الإلكتروني أو الهاتف *</label>
+              <input id="contact-info" type="text" required placeholder="وسيلة الرد عليك" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-brand-600" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">رسالتك *</label>
+              <textarea id="contact-msg" rows="4" required placeholder="كيف يمكننا مساعدتك؟" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-brand-600"></textarea>
+            </div>
+            <button type="submit" class="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm transition">إرسال الرسالة</button>
+          </form>
+        </div>
+      `;
+    }
+
+    function submitContact(e) {
+      e.preventDefault();
+      e.target.reset();
+      showToast('تم استلام رسالتك، سنرد عليك خلال ساعات العمل.');
+    }
+
+    function renderAdmin() {
+      const statuses = ['الكل', 'جديد', 'قيد المراجعة', 'قيد التنفيذ', 'مكتمل'];
+      const filtered = state.adminFilter === 'الكل'
+        ? state.orders
+        : state.orders.filter(o => o.status === state.adminFilter);
+      const totalRev = state.orders.reduce((acc, o) => acc + o.price, 0);
+      const activeCount = state.orders.filter(o => o.status !== 'مكتمل').length;
+      const doneCount = state.orders.filter(o => o.status === 'مكتمل').length;
+
+      return `
+        <div class="space-y-6 fade-in">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h1 class="text-2xl font-extrabold text-slate-900">لوحة إدارة الطلبات والفواتير</h1>
+              <p class="text-sm text-slate-500">متابعة الطلبات الواردة وتحديث حالاتها وتنظيم السجلات</p>
+            </div>
+            <button onclick="navigate('order')" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold flex items-center gap-1.5 self-start">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              إضافة طلب يدوي
+            </button>
+          </div>
+
+          <!-- KPIs -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5">
+              <div class="text-xs text-slate-500 font-bold">إجمالي الطلبات</div>
+              <div class="text-2xl font-extrabold text-slate-900 mt-1">${state.orders.length}</div>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-5">
+              <div class="text-xs text-slate-500 font-bold">طلبات نشطة (قيد المتابعة)</div>
+              <div class="text-2xl font-extrabold text-brand-700 mt-1">${activeCount}</div>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-5">
+              <div class="text-xs text-slate-500 font-bold">إجمالي قيمة الطلبات (${doneCount} مكتمل)</div>
+              <div class="text-2xl font-extrabold text-slate-900 mt-1">${formatDZD(totalRev)}</div>
+            </div>
+          </div>
+
+          <!-- Status Filter -->
+          <div class="flex flex-wrap gap-2">
+            ${statuses.map(st => `
+              <button onclick="state.adminFilter='${st}'; render();" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition ${state.adminFilter === st ? 'bg-slate-900 text-white' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'}">${st}</button>
+            `).join('')}
+          </div>
+
+          <!-- Orders Table -->
+          <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-right text-xs sm:text-sm">
+                <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                  <tr>
+                    <th class="px-4 py-3 font-bold">رقم الطلب</th>
+                    <th class="px-4 py-3 font-bold">العميل</th>
+                    <th class="px-4 py-3 font-bold">الخدمة والباقة</th>
+                    <th class="px-4 py-3 font-bold">المبلغ</th>
+                    <th class="px-4 py-3 font-bold">الحالة</th>
+                    <th class="px-4 py-3 font-bold">إجراء</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${filtered.map(o => `
+                    <tr class="hover:bg-slate-50/70">
+                      <td class="px-4 py-3 font-extrabold text-brand-700 whitespace-nowrap">${o.id}</td>
+                      <td class="px-4 py-3">
+                        <div class="font-bold text-slate-900">${o.clientName}</div>
+                        <div class="text-[11px] text-slate-500">${o.contact}</div>
+                      </td>
+                      <td class="px-4 py-3">
+                        <div class="font-semibold text-slate-800">${o.serviceTitle}</div>
+                        <div class="text-[11px] text-slate-500">${o.packageLabel} • ${o.createdAt}</div>
+                      </td>
+                      <td class="px-4 py-3 font-bold text-slate-900 whitespace-nowrap">${formatDZD(o.price)}</td>
+                      <td class="px-4 py-3">
+                        <select onchange="updateOrderStatus('${o.id}', this.value)" class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-bold bg-white focus:outline-none focus:border-brand-600">
+                          ${['جديد', 'قيد المراجعة', 'قيد التنفيذ', 'مكتمل'].map(s => `<option value="${s}" ${o.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+                        </select>
+                      </td>
+                      <td class="px-4 py-3">
+                        <button onclick="viewOrderDetails('${o.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">التفاصيل</button>
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function updateOrderStatus(id, newStatus) {
+      const ord = state.orders.find(o => o.id === id);
+      if (ord) {
+        ord.status = newStatus;
+        saveOrders();
+        render();
+        showToast(`تم تحديث حالة الطلب ${id} إلى "${newStatus}"`);
+      }
+    }
+
+    function viewOrderDetails(id) {
+      const o = state.orders.find(x => x.id === id);
+      if (!o) return;
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h3 class="text-lg font-extrabold text-slate-900">تفاصيل الطلب ${o.id}</h3>
+            <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
+          </div>
+          <div class="space-y-2 text-sm text-slate-700">
+            <div><span class="font-bold">العميل:</span> ${o.clientName} (${o.contact})</div>
+            <div><span class="font-bold">الخدمة:</span> ${o.serviceTitle}</div>
+            <div><span class="font-bold">الباقة:</span> ${o.packageLabel}</div>
+            <div><span class="font-bold">التكلفة:</span> ${formatDZD(o.price)} • <span class="font-bold">المدة:</span> ${o.days} يوم</div>
+            <div><span class="font-bold">الحالة:</span> <span class="text-brand-700 font-bold">${o.status}</span></div>
+            <div><span class="font-bold">المرفقات:</span> ${o.files.join('، ')}</div>
+            <div class="p-3 rounded-xl bg-slate-50 text-xs"><span class="font-bold block mb-1">الملاحظات:</span>${o.notes}</div>
+          </div>
+          <button onclick="closeModal()" class="w-full py-2.5 rounded-xl bg-slate-900 text-white font-bold text-sm">إغلاق</button>
+        </div>
+      `);
+    }
+
+    // ====== Main Render ======
+    function render() {
+      const main = document.getElementById('app-content');
+      if (state.page === 'home') main.innerHTML = renderHome();
+      else if (state.page === 'services') main.innerHTML = renderServices();
+      else if (state.page === 'order') main.innerHTML = renderOrder();
+      else if (state.page === 'about') main.innerHTML = renderAbout();
+      else if (state.page === 'faq') main.innerHTML = renderFaq();
+      else if (state.page === 'contact') main.innerHTML = renderContact();
+      else if (state.page === 'admin') main.innerHTML = renderAdmin();
+
+      updateNavActive();
+      lucide.createIcons();
+    }
+
+    // Close modal on backdrop click
+    document.getElementById('modal-overlay').addEventListener('click', (e) => {
+      if (e.target.id === 'modal-overlay') closeModal();
+    });
+
+    // Init
+    window.addEventListener('DOMContentLoaded', render);
+  </script>
+</body>
+</html>
