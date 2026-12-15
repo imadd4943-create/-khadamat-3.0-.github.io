@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>منصة الخدمات الإلكترونية | عماد الدين</title>
+  <script src="https://sdk.minepi.com/pi-sdk.js"></script>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -73,6 +74,10 @@
 
         <!-- Actions -->
         <div class="flex items-center gap-2">
+          <button id="pi-auth-btn" onclick="signInWithPi()" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-bold border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 transition flex items-center gap-1.5">
+            <i data-lucide="user-check" class="w-4 h-4"></i>
+            <span id="pi-auth-label">دخول Pi</span>
+          </button>
           <button onclick="navigate('admin')" data-nav="admin" class="nav-btn flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-bold border border-brand-200 bg-brand-50 text-brand-800 hover:bg-brand-100 transition">
             <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
             <span>لوحة الإدارة</span>
@@ -312,8 +317,13 @@
       } catch (e) {}
     }
 
+    const APP_STUDIO_LOGIN_URL = 'https://backend.appstudio-u7cm9zhmha0ruwv8.piappengine.com/pi/auth/v1/login';
+
     const state = {
       page: 'home',
+      piSessionToken: null,
+      piUser: null,
+      piAuthLoading: false,
       selectedCategory: 'all',
       searchQuery: '',
       orderForm: {
@@ -1084,6 +1094,7 @@
       else if (state.page === 'admin') main.innerHTML = renderAdmin();
 
       updateNavActive();
+      updatePiAuthUI();
       lucide.createIcons();
     }
 
@@ -1092,8 +1103,75 @@
       if (e.target.id === 'modal-overlay') closeModal();
     });
 
+    function onIncompletePaymentFound(payment) {
+      // Handled safely without blocking UI
+      console.info('Incomplete Pi payment found:', payment?.identifier || '');
+    }
+
+    function updatePiAuthUI() {
+      const btn = document.getElementById('pi-auth-btn');
+      const label = document.getElementById('pi-auth-label');
+      if (!btn || !label) return;
+      if (state.piUser && state.piUser.username) {
+        label.textContent = '@' + state.piUser.username;
+        btn.className = 'px-3 py-2 rounded-lg text-xs sm:text-sm font-bold border border-emerald-300 bg-emerald-50 text-emerald-800 transition flex items-center gap-1.5';
+      } else if (state.piAuthLoading) {
+        label.textContent = 'جاري الدخول...';
+      } else {
+        label.textContent = 'دخول Pi';
+        btn.className = 'px-3 py-2 rounded-lg text-xs sm:text-sm font-bold border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 transition flex items-center gap-1.5';
+      }
+    }
+
+    async function signInWithPi(silent = false) {
+      if (state.piAuthLoading || state.piSessionToken) return;
+      if (typeof window.Pi === 'undefined') {
+        if (!silent) showToast('يرجى فتح التطبيق داخل Pi Browser لتسجيل الدخول.', 'error');
+        return;
+      }
+      state.piAuthLoading = true;
+      updatePiAuthUI();
+      try {
+        await window.Pi.init({ version: '2.0' });
+        const authResult = await Promise.race([
+          window.Pi.authenticate(['username'], onIncompletePaymentFound),
+          new Promise((_, reject) => setTimeout(() => reject(new Error('Pi Auth timeout')), 8000))
+        ]);
+        const accessToken = authResult && authResult.accessToken;
+        if (!accessToken) throw new Error('Missing accessToken');
+
+        const res = await fetch(APP_STUDIO_LOGIN_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ accessToken })
+        });
+        if (!res.ok) throw new Error('App Studio auth failed: ' + res.status);
+        const data = await res.json();
+        state.piSessionToken = data.sessionToken || null;
+        state.piUser = data.user || null;
+        if (state.piUser && state.piUser.username && !state.orderForm.clientName) {
+          state.orderForm.clientName = state.piUser.username;
+        }
+        if (!silent && state.piUser?.username) {
+          showToast('تم تسجيل الدخول عبر Pi: @' + state.piUser.username);
+        }
+      } catch (err) {
+        console.warn('Pi Auth skipped or failed:', err);
+        if (!silent) showToast('تعذر إكمال تسجيل الدخول عبر Pi حالياً.', 'error');
+      } finally {
+        state.piAuthLoading = false;
+        updatePiAuthUI();
+      }
+    }
+
     // Init
-    window.addEventListener('DOMContentLoaded', render);
+    window.addEventListener('DOMContentLoaded', () => {
+      render();
+      updatePiAuthUI();
+      if (typeof window.Pi !== 'undefined') {
+        signInWithPi(true);
+      }
+    });
   </script>
 </body>
 </html>
