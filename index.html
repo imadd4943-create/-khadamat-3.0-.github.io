@@ -12,6 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
   <script>
     tailwind.config = {
+      darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
@@ -34,12 +35,38 @@
     };
   </script>
   <style>
-    body { font-family: 'Cairo', 'Inter', sans-serif; }
+    body { font-family: 'Cairo', 'Inter', sans-serif; transition: background-color 0.2s ease, color 0.2s ease; }
     .fade-in { animation: fadeIn 0.25s ease-out; }
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
     }
+    /* Dark Mode Overrides */
+    html.dark body { background-color: #0b1120; color: #e2e8f0; }
+    html.dark header, html.dark footer { background-color: rgba(15, 23, 42, 0.92) !important; border-color: #1e293b !important; }
+    html.dark .bg-white { background-color: #111827 !important; }
+    html.dark .bg-white\/95 { background-color: rgba(17, 24, 39, 0.95) !important; }
+    html.dark .bg-slate-50 { background-color: #0f172a !important; }
+    html.dark .bg-slate-100 { background-color: #1e293b !important; }
+    html.dark .text-slate-900 { color: #f8fafc !important; }
+    html.dark .text-slate-800 { color: #e2e8f0 !important; }
+    html.dark .text-slate-700 { color: #cbd5e1 !important; }
+    html.dark .text-slate-600 { color: #94a3b8 !important; }
+    html.dark .text-slate-500 { color: #94a3b8 !important; }
+    html.dark .border-slate-200, html.dark .border-slate-100 { border-color: #1e293b !important; }
+    html.dark .bg-brand-50 { background-color: rgba(15, 156, 140, 0.14) !important; }
+    html.dark .text-brand-800, html.dark .text-brand-700 { color: #5eead4 !important; }
+    html.dark .border-brand-200 { border-color: rgba(21, 209, 187, 0.3) !important; }
+    html.dark .bg-amber-50 { background-color: rgba(245, 158, 11, 0.14) !important; }
+    html.dark .text-amber-800 { color: #fcd34d !important; }
+    html.dark .border-amber-300 { border-color: rgba(251, 191, 36, 0.35) !important; }
+    html.dark input, html.dark select, html.dark textarea {
+      background-color: #0f172a !important;
+      color: #f1f5f9 !important;
+      border-color: #334155 !important;
+    }
+    html.dark input::placeholder, html.dark textarea::placeholder { color: #64748b !important; }
+    html.dark #modal-box { background-color: #111827 !important; border: 1px solid #1e293b; }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
@@ -52,13 +79,13 @@
     <div class="max-w-6xl mx-auto px-4 sm:px-6">
       <div class="flex items-center justify-between h-16 gap-3">
         <!-- Brand -->
-        <button onclick="navigate('home')" class="flex items-center gap-2.5 text-right focus:outline-none">
-          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 text-white flex items-center justify-center shadow-sm shrink-0">
+        <button onclick="navigate('home')" class="flex items-center gap-2 text-right focus:outline-none min-w-0">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 text-white flex items-center justify-center shadow-sm shrink-0">
             <i data-lucide="layers" class="w-5 h-5"></i>
           </div>
-          <div>
-            <div class="font-extrabold text-slate-900 text-base leading-tight">منصة الخدمات الرقمية</div>
-            <div class="text-xs text-brand-700 font-medium">بإدارة عماد الدين</div>
+          <div class="min-w-0">
+            <div class="font-extrabold text-slate-900 text-xs sm:text-base leading-tight whitespace-nowrap">منصة الخدمات الرقمية</div>
+            <div class="hidden sm:block text-xs text-brand-700 font-medium whitespace-nowrap">بإدارة عماد الدين</div>
           </div>
         </button>
 
@@ -73,17 +100,20 @@
         </nav>
 
         <!-- Actions -->
-        <div class="flex items-center gap-2">
-          <button id="pi-auth-btn" onclick="signInWithPi()" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-bold border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 transition flex items-center gap-1.5">
-            <i data-lucide="user-check" class="w-4 h-4"></i>
-            <span id="pi-auth-label">دخول Pi</span>
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <button id="theme-toggle-btn" onclick="toggleTheme()" class="p-2 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition" aria-label="تبديل الوضع الليلي" title="الوضع الليلي / النهاري">
+            <i id="theme-icon" data-lucide="moon" class="w-4 h-4"></i>
           </button>
-          <button onclick="navigate('admin')" data-nav="admin" class="nav-btn flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-bold border border-brand-200 bg-brand-50 text-brand-800 hover:bg-brand-100 transition">
-            <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
-            <span>لوحة الإدارة</span>
-            <span id="admin-badge" class="bg-brand-600 text-white text-xs px-1.5 py-0.5 rounded-full">0</span>
+          <button id="pi-auth-btn" onclick="signInWithPi()" class="px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-bold border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 transition flex items-center gap-1">
+            <i data-lucide="user-check" class="w-4 h-4 shrink-0"></i>
+            <span id="pi-auth-label" class="max-w-[78px] sm:max-w-none truncate">دخول Pi</span>
           </button>
-          <button id="mobile-menu-btn" onclick="toggleMobileMenu()" class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100" aria-label="القائمة">
+          <button onclick="navigate('admin')" data-nav="admin" class="nav-btn flex items-center gap-1 px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-bold border border-brand-200 bg-brand-50 text-brand-800 hover:bg-brand-100 transition">
+            <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i>
+            <span class="hidden sm:inline">لوحة</span><span>الإدارة</span>
+            <span id="admin-badge" class="bg-brand-600 text-white text-[11px] sm:text-xs px-1.5 py-0.5 rounded-full">0</span>
+          </button>
+          <button id="mobile-menu-btn" onclick="toggleMobileMenu()" class="lg:hidden p-1.5 sm:p-2 rounded-lg text-slate-600 hover:bg-slate-100" aria-label="القائمة">
             <i data-lucide="menu" class="w-5 h-5"></i>
           </button>
         </div>
@@ -318,6 +348,19 @@
     }
 
     const APP_STUDIO_LOGIN_URL = 'https://backend.appstudio-u7cm9zhmha0ruwv8.piappengine.com/pi/auth/v1/login';
+    const ADMIN_PI_USERNAME = 'dami13solo';
+    const ADMIN_PIN_KEY = 'khadamat_admin_pin_v1';
+    const ADMIN_SESSION_KEY = 'khadamat_admin_unlocked';
+
+    function getAdminPin() {
+      return localStorage.getItem(ADMIN_PIN_KEY) || '2026';
+    }
+    function isPiAdmin() {
+      return !!(state.piUser && state.piUser.username && state.piUser.username.toLowerCase() === ADMIN_PI_USERNAME);
+    }
+    function isAdminUnlocked() {
+      return isPiAdmin() || sessionStorage.getItem(ADMIN_SESSION_KEY) === '1';
+    }
 
     // إعدادات Cloudflare Worker API (يمكن تعديلها هنا أو من لوحة الإدارة)
     const DEFAULT_CLOUD_CONFIG = {
@@ -474,7 +517,9 @@
         }
       });
       const pendingCount = state.orders.filter(o => o.status !== 'مكتمل').length;
-      document.getElementById('admin-badge').textContent = pendingCount;
+      const badge = document.getElementById('admin-badge');
+      badge.textContent = pendingCount;
+      badge.classList.toggle('hidden', !isAdminUnlocked());
     }
 
     // ====== Page Renderers ======
@@ -916,7 +961,11 @@
             <div><span class="font-bold">الباقة:</span> ${newOrder.packageLabel}</div>
             <div><span class="font-bold">التكلفة:</span> ${formatDZD(newOrder.price)} • <span class="font-bold">المدة:</span> ${newOrder.days} يوم</div>
           </div>
-          <div class="flex gap-2 pt-2">
+          <button onclick="payOrderWithPi('${newId}', ${newOrder.price}, '${newOrder.serviceTitle.replace(/'/g, '')}')" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm transition flex items-center justify-center gap-2">
+            <i data-lucide="coins" class="w-4 h-4"></i>
+            <span>ادفع الآن بعملة Pi (${Math.max(0.1, Number((newOrder.price / 250).toFixed(2)))} π)</span>
+          </button>
+          <div class="flex gap-2 pt-1">
             <button onclick="closeModal(); navigate('admin');" class="flex-1 py-2.5 rounded-xl bg-brand-600 text-white font-bold text-sm hover:bg-brand-700 transition">عرض في لوحة الإدارة</button>
             <button onclick="closeModal(); navigate('home');" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm hover:bg-slate-200 transition">العودة للرئيسية</button>
           </div>
@@ -1063,7 +1112,63 @@
       showToast('تم استلام رسالتك، سنرد عليك خلال ساعات العمل.');
     }
 
+    function unlockAdminWithPin(e) {
+      e.preventDefault();
+      const val = (document.getElementById('admin-pin-input')?.value || '').trim();
+      if (val === getAdminPin()) {
+        sessionStorage.setItem(ADMIN_SESSION_KEY, '1');
+        showToast('تم فتح لوحة الإدارة بنجاح');
+        render();
+      } else {
+        showToast('رمز المرور غير صحيح', 'error');
+      }
+    }
+
+    function lockAdminSession() {
+      sessionStorage.removeItem(ADMIN_SESSION_KEY);
+      showToast('تم قفل لوحة الإدارة');
+      render();
+    }
+
+    function updateAdminPin(e) {
+      e.preventDefault();
+      const nextPin = (document.getElementById('new-admin-pin')?.value || '').trim();
+      if (nextPin.length < 4) {
+        showToast('يجب أن يتكون رمز المرور من 4 أرقام/حروف على الأقل', 'error');
+        return;
+      }
+      localStorage.setItem(ADMIN_PIN_KEY, nextPin);
+      document.getElementById('new-admin-pin').value = '';
+      showToast('تم تحديث رمز مرور الإدارة بنجاح');
+    }
+
     function renderAdmin() {
+      if (!isAdminUnlocked()) {
+        return `
+          <div class="max-w-md mx-auto my-8 bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 text-center space-y-5 fade-in shadow-sm">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-brand-50 text-brand-700 flex items-center justify-center">
+              <i data-lucide="shield-lock" class="w-7 h-7"></i>
+            </div>
+            <div>
+              <h1 class="text-xl font-extrabold text-slate-900">لوحة الإدارة محمية</h1>
+              <p class="text-xs sm:text-sm text-slate-500 mt-1">مخصصة لمدير المنصة فقط (@Dami13solo) أو عبر رمز المرور.</p>
+            </div>
+            <form onsubmit="unlockAdminWithPin(event)" class="space-y-3 text-right">
+              <label class="block text-xs font-bold text-slate-700">رمز مرور الإدارة (PIN)</label>
+              <input id="admin-pin-input" type="password" required placeholder="أدخل رمز المرور..." class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm text-center tracking-widest focus:outline-none focus:border-brand-600" />
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm transition">فتح لوحة الإدارة</button>
+            </form>
+            <div class="pt-3 border-t border-slate-100 space-y-2">
+              <p class="text-xs text-slate-500">أو سجّل الدخول بحساب المدير عبر Pi Browser:</p>
+              <button onclick="signInWithPi(false)" class="w-full py-2.5 rounded-xl border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 font-bold text-xs transition flex items-center justify-center gap-2">
+                <i data-lucide="user-check" class="w-4 h-4"></i>
+                <span>تسجيل الدخول بحساب Pi (@Dami13solo)</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
       const statuses = ['الكل', 'جديد', 'قيد المراجعة', 'قيد التنفيذ', 'مكتمل'];
       const filtered = state.adminFilter === 'الكل'
         ? state.orders
@@ -1079,10 +1184,17 @@
               <h1 class="text-2xl font-extrabold text-slate-900">لوحة إدارة الطلبات والفواتير</h1>
               <p class="text-sm text-slate-500">متابعة الطلبات الواردة وتحديث حالاتها وتنظيم السجلات</p>
             </div>
-            <button onclick="navigate('order')" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold flex items-center gap-1.5 self-start">
-              <i data-lucide="plus" class="w-4 h-4"></i>
-              إضافة طلب يدوي
-            </button>
+            <div class="flex items-center gap-2 self-start">
+              <button onclick="navigate('order')" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold flex items-center gap-1.5">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                إضافة طلب يدوي
+              </button>
+              ${!isPiAdmin() ? `
+              <button onclick="lockAdminSession()" class="px-3 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold transition flex items-center gap-1.5" title="قفل لوحة الإدارة">
+                <i data-lucide="lock" class="w-4 h-4"></i>
+                <span>قفل</span>
+              </button>` : ''}
+            </div>
           </div>
 
           <!-- KPIs -->
@@ -1124,6 +1236,10 @@
               <button onclick="applyCloudConfig()" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition whitespace-nowrap">حفظ ومزامنة</button>
               <button onclick="syncOrdersFromCloud().then(() => showToast('تمت المزامنة مع Cloudflare'))" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition whitespace-nowrap">تحديث القائمة</button>
             </div>
+            <form onsubmit="updateAdminPin(event)" class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row gap-2 items-stretch sm:items-center">
+              <input id="new-admin-pin" type="password" minlength="4" placeholder="تغيير رمز مرور الإدارة (الافتراضي: 2026)" class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-brand-600" />
+              <button type="submit" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition whitespace-nowrap">تحديث رمز المرور</button>
+            </form>
           </div>
 
           <!-- Orders Table -->
@@ -1233,9 +1349,79 @@
       if (e.target.id === 'modal-overlay') closeModal();
     });
 
-    function onIncompletePaymentFound(payment) {
-      // Handled safely without blocking UI
+    const PI_DZD_RATE = 250; // سعر صرف تقديري للعرض (1 Pi ≈ 250 دج)
+
+    async function onIncompletePaymentFound(payment) {
       console.info('Incomplete Pi payment found:', payment?.identifier || '');
+      const workerUrl = getWorkerUrl();
+      if (workerUrl && payment?.identifier && payment?.transaction?.txid) {
+        await fetch(workerUrl + '/payments/complete', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            paymentId: payment.identifier,
+            txid: payment.transaction.txid,
+            orderCode: payment?.metadata?.orderCode || null
+          })
+        }).catch(() => {});
+      }
+    }
+
+    async function payOrderWithPi(orderCode, dzdPrice, serviceTitle) {
+      if (typeof window.Pi === 'undefined') {
+        showToast('افتح المنصة داخل متصفح Pi Browser لإتمام الدفع بعملة Pi.', 'error');
+        return;
+      }
+      const workerUrl = getWorkerUrl();
+      if (!workerUrl) {
+        showToast('يرجى ربط Cloudflare Worker أولاً.', 'error');
+        return;
+      }
+      if (!state.piUser) {
+        await signInWithPi(false);
+        if (!state.piUser) return;
+      }
+      const piAmount = Math.max(0.1, Number((dzdPrice / PI_DZD_RATE).toFixed(2)));
+      try {
+        await window.Pi.createPayment(
+          {
+            amount: piAmount,
+            memo: `طلب ${orderCode} - ${serviceTitle}`,
+            metadata: { orderCode }
+          },
+          {
+            onReadyForServerApproval: async (paymentId) => {
+              const res = await fetch(workerUrl + '/payments/approve', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ paymentId })
+              });
+              if (!res.ok) {
+                const err = await res.json().catch(() => ({}));
+                showToast(err.error || 'تعذر اعتماد الدفع من الخادم (تأكد من PI_API_KEY)', 'error');
+              }
+            },
+            onReadyForServerCompletion: async (paymentId, txid) => {
+              const res = await fetch(workerUrl + '/payments/complete', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ paymentId, txid, orderCode })
+              });
+              if (res.ok) {
+                showToast('تم الدفع بنجاح بعملة Pi!');
+                await syncOrdersFromCloud();
+                closeModal();
+              } else {
+                showToast('تعذر إكمال توثيق الدفع على الخادم', 'error');
+              }
+            },
+            onCancel: () => showToast('تم إلغاء عملية الدفع', 'error'),
+            onError: (err) => showToast('خطأ في الدفع: ' + (err?.message || 'غير معروف'), 'error')
+          }
+        );
+      } catch (err) {
+        showToast('تعذر بدء الدفع بعملة Pi: ' + (err?.message || ''), 'error');
+      }
     }
 
     function updatePiAuthUI() {
@@ -1264,7 +1450,7 @@
       try {
         await window.Pi.init({ version: '2.0' });
         const authResult = await Promise.race([
-          window.Pi.authenticate(['username'], onIncompletePaymentFound),
+          window.Pi.authenticate(['username', 'payments'], onIncompletePaymentFound),
           new Promise((_, reject) => setTimeout(() => reject(new Error('Pi Auth timeout')), 8000))
         ]);
         const accessToken = authResult && authResult.accessToken;
@@ -1291,11 +1477,34 @@
       } finally {
         state.piAuthLoading = false;
         updatePiAuthUI();
+        updateAdminBadge();
+        if (state.page === 'admin') render();
       }
     }
 
+    // Theme Management (Light / Dark)
+    function applyTheme(isDark) {
+      document.documentElement.classList.toggle('dark', isDark);
+      const icon = document.getElementById('theme-icon');
+      if (icon) {
+        icon.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+        if (window.lucide) lucide.createIcons();
+      }
+    }
+    function toggleTheme() {
+      const nextDark = !document.documentElement.classList.contains('dark');
+      localStorage.setItem('khadamat_theme', nextDark ? 'dark' : 'light');
+      applyTheme(nextDark);
+    }
+    (function initTheme() {
+      const saved = localStorage.getItem('khadamat_theme');
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      applyTheme(saved ? saved === 'dark' : prefersDark);
+    })();
+
     // Init
     window.addEventListener('DOMContentLoaded', () => {
+      applyTheme(document.documentElement.classList.contains('dark'));
       render();
       updatePiAuthUI();
       if (typeof window.Pi !== 'undefined') {
