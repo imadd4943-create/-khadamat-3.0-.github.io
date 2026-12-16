@@ -67,9 +67,14 @@
     }
     html.dark input::placeholder, html.dark textarea::placeholder { color: #64748b !important; }
     html.dark #modal-box { background-color: #111827 !important; border: 1px solid #1e293b; }
+    @media print {
+      body > *:not(#print-invoice-root) { display: none !important; }
+      #print-invoice-root { display: block !important; position: static !important; width: 100% !important; background: #ffffff !important; color: #0f172a !important; padding: 24px !important; }
+    }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+  <div id="print-invoice-root" class="hidden" dir="rtl"></div>
 
   <!-- Toast Container -->
   <div id="toast-container" class="fixed bottom-4 left-4 z-50 flex flex-col gap-2 max-w-sm"></div>
@@ -78,22 +83,55 @@
   <header class="bg-white/95 backdrop-blur border-b border-slate-200 sticky top-0 z-40">
     <div class="max-w-6xl mx-auto px-4 sm:px-6">
       <div class="flex items-center justify-between h-16 gap-3">
-        <!-- Brand -->
-        <button onclick="navigate('home')" class="flex items-center gap-2 text-right focus:outline-none min-w-0">
-          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 text-white flex items-center justify-center shadow-sm shrink-0">
-            <i data-lucide="layers" class="w-5 h-5"></i>
-          </div>
-          <div class="min-w-0">
+        <!-- Brand (Interactive App Logo + Title) -->
+        <div class="relative flex items-center gap-2 min-w-0">
+          <button id="brand-logo-btn" onclick="toggleBrandMenu(event)" class="relative w-10 h-10 sm:w-11 sm:h-11 rounded-xl overflow-hidden shadow-md ring-2 ring-brand-500/40 hover:ring-brand-400 hover:scale-105 active:scale-95 transition-all duration-200 shrink-0 focus:outline-none" title="قائمة المنصة السريعة" aria-label="شعار المنصة والقائمة السريعة">
+            <img src="data:image/webp;base64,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" alt="شعار منصة الخدمات الرقمية" class="w-full h-full object-cover" />
+            <span class="absolute bottom-0.5 right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-white animate-pulse"></span>
+          </button>
+          <button onclick="navigate('home')" class="text-right focus:outline-none min-w-0">
             <div class="font-extrabold text-slate-900 text-xs sm:text-base leading-tight whitespace-nowrap">منصة الخدمات الرقمية</div>
             <div class="hidden sm:block text-xs text-brand-700 font-medium whitespace-nowrap">بإدارة عماد الدين</div>
+          </button>
+
+          <!-- Interactive Logo Quick Menu -->
+          <div id="brand-quick-menu" class="hidden absolute right-0 top-12 w-60 bg-white rounded-2xl border border-slate-200 shadow-xl p-2 z-50 fade-in">
+            <div class="px-3 py-2 border-b border-slate-100 mb-1">
+              <div class="text-xs font-extrabold text-slate-900">منصة الخدمات الرقمية</div>
+              <div class="text-[11px] text-emerald-600 font-semibold flex items-center gap-1 mt-0.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                <span>متصل • خدمات فورية</span>
+              </div>
+            </div>
+            <button onclick="closeBrandMenu(); navigate('home');" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold text-slate-700 hover:bg-brand-50 hover:text-brand-800 transition flex items-center gap-2">
+              <i data-lucide="home" class="w-4 h-4 text-brand-600"></i>
+              <span>الصفحة الرئيسية</span>
+            </button>
+            <button onclick="closeBrandMenu(); navigate('order');" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold text-slate-700 hover:bg-brand-50 hover:text-brand-800 transition flex items-center gap-2">
+              <i data-lucide="plus-circle" class="w-4 h-4 text-brand-600"></i>
+              <span>اطلب خدمة الآن</span>
+            </button>
+            <button onclick="closeBrandMenu(); navigate('my-orders');" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold text-slate-700 hover:bg-brand-50 hover:text-brand-800 transition flex items-center gap-2">
+              <i data-lucide="package" class="w-4 h-4 text-brand-600"></i>
+              <span>طلباتي (حساب Pi)</span>
+            </button>
+            <button onclick="closeBrandMenu(); navigate('services');" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold text-slate-700 hover:bg-brand-50 hover:text-brand-800 transition flex items-center gap-2">
+              <i data-lucide="search" class="w-4 h-4 text-brand-600"></i>
+              <span>دليل الخدمات والأسعار</span>
+            </button>
+            <button onclick="closeBrandMenu(); toggleTheme();" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold text-slate-700 hover:bg-brand-50 hover:text-brand-800 transition flex items-center gap-2">
+              <i data-lucide="moon" class="w-4 h-4 text-brand-600"></i>
+              <span>تبديل الوضع الليلي / النهاري</span>
+            </button>
           </div>
-        </button>
+        </div>
 
         <!-- Desktop Nav -->
         <nav class="hidden lg:flex items-center gap-1" id="desktop-nav">
           <button data-nav="home" onclick="navigate('home')" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold transition">الرئيسية</button>
           <button data-nav="services" onclick="navigate('services')" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold transition">الخدمات والأسعار</button>
           <button data-nav="order" onclick="navigate('order')" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold transition">طلب خدمة</button>
+          <button data-nav="my-orders" onclick="navigate('my-orders')" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold transition">طلباتي</button>
           <button data-nav="about" onclick="navigate('about')" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold transition">كيف نعمل</button>
           <button data-nav="faq" onclick="navigate('faq')" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold transition">الأسئلة الشائعة</button>
           <button data-nav="contact" onclick="navigate('contact')" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold transition">تواصل معنا</button>
@@ -124,6 +162,7 @@
         <button data-nav="home" onclick="navigate('home')" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-semibold">الرئيسية</button>
         <button data-nav="services" onclick="navigate('services')" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-semibold">الخدمات والأسعار</button>
         <button data-nav="order" onclick="navigate('order')" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-semibold">طلب خدمة</button>
+        <button data-nav="my-orders" onclick="navigate('my-orders')" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-semibold">طلباتي</button>
         <button data-nav="about" onclick="navigate('about')" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-semibold">كيف نعمل</button>
         <button data-nav="faq" onclick="navigate('faq')" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-semibold">الأسئلة الشائعة</button>
         <button data-nav="contact" onclick="navigate('contact')" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-semibold">تواصل معنا</button>
@@ -426,6 +465,19 @@
       }
     }
 
+    const CURRENCIES = {
+      DZD: { code: 'DZD', label: 'دج (DZD)', symbol: 'دج', rate: 1 },
+      USD: { code: 'USD', label: 'دولار ($ USD)', symbol: '$', rate: 240 },
+      EUR: { code: 'EUR', label: 'يورو (€ EUR)', symbol: '€', rate: 260 },
+      PI:  { code: 'PI',  label: 'باي (π Pi)', symbol: 'π', rate: 250 }
+    };
+    const PAYMENT_METHODS = [
+      { id: 'pi', label: 'Pi Network (π)', desc: 'دفع فوري بالعملة الرقمية' },
+      { id: 'baridimob', label: 'بريدي موب / CCP', desc: 'تحويل محلي بالدينار دج' },
+      { id: 'wise_paysera', label: 'Wise / Paysera', desc: 'تحويل دولي EUR / USD' },
+      { id: 'usdt', label: 'USDT / Binance Pay', desc: 'دفع رقمي بالعملات المستقرة' }
+    ];
+
     const state = {
       page: 'home',
       piSessionToken: null,
@@ -433,9 +485,11 @@
       piAuthLoading: false,
       selectedCategory: 'all',
       searchQuery: '',
+      currency: 'DZD',
       orderForm: {
         serviceId: SERVICES[0].id,
         packageId: 'basic',
+        paymentMethod: 'pi',
         clientName: '',
         contact: '',
         notes: '',
@@ -450,6 +504,12 @@
     // ====== Helpers ======
     function formatDZD(amount) {
       return Math.round(amount).toLocaleString('fr-DZ') + ' دج';
+    }
+    function convertCurrency(dzdAmount, currCode) {
+      const c = CURRENCIES[currCode] || CURRENCIES.DZD;
+      if (c.code === 'DZD') return formatDZD(dzdAmount);
+      const val = (Number(dzdAmount) / c.rate).toFixed(2);
+      return c.code === 'PI' ? `${val} π` : `${c.symbol}${val}`;
     }
 
     function calcOrderQuote(serviceId, packageId) {
@@ -835,6 +895,31 @@
                 ` : ''}
               </div>
 
+              <!-- Currency & Digital Payment Method -->
+              <div class="space-y-3 pt-1">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1.5">عملة العرض والدفع</label>
+                  <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    ${Object.values(CURRENCIES).map(c => `
+                      <button type="button" onclick="state.currency='${c.code}'; render();" class="px-3 py-2 rounded-xl text-xs font-bold border transition ${state.currency === c.code ? 'border-brand-600 bg-brand-50 text-brand-800' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'}">
+                        ${c.label}
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1.5">طريقة الدفع الرقمي المفضلة</label>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    ${PAYMENT_METHODS.map(pm => `
+                      <button type="button" onclick="state.orderForm.paymentMethod='${pm.id}'; render();" class="text-right p-3 rounded-xl border transition ${state.orderForm.paymentMethod === pm.id ? 'border-brand-600 bg-brand-50' : 'border-slate-200 bg-white hover:bg-slate-50'}">
+                        <div class="text-xs font-extrabold text-slate-900">${pm.label}</div>
+                        <div class="text-[11px] text-slate-500 mt-0.5">${pm.desc}</div>
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+              </div>
+
               <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1.5">ملاحظات وتفاصيل إضافية</label>
                 <textarea rows="3" oninput="state.orderForm.notes=this.value" placeholder="اكتب أي تعليمات خاصة بالتنسيق، اللغة، أو الموعد..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-brand-600">${state.orderForm.notes}</textarea>
@@ -872,9 +957,17 @@
                 </div>
               </div>
 
-              <div class="p-4 rounded-2xl bg-brand-50 border border-brand-200 flex items-center justify-between">
-                <span class="font-bold text-brand-900 text-sm">التكلفة التقديرية</span>
-                <span class="text-2xl font-extrabold text-brand-700">${formatDZD(quote.price)}</span>
+              <div class="p-4 rounded-2xl bg-brand-50 border border-brand-200 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="font-bold text-brand-900 text-sm">التكلفة التقديرية</span>
+                  <span class="text-2xl font-extrabold text-brand-700">${convertCurrency(quote.price, state.currency)}</span>
+                </div>
+                <div class="flex flex-wrap gap-1.5 pt-1 border-t border-brand-200/60 text-[11px] font-bold text-brand-800">
+                  <span class="px-2 py-0.5 rounded-md bg-white/70">${formatDZD(quote.price)}</span>
+                  <span class="px-2 py-0.5 rounded-md bg-white/70">${convertCurrency(quote.price, 'USD')}</span>
+                  <span class="px-2 py-0.5 rounded-md bg-white/70">${convertCurrency(quote.price, 'EUR')}</span>
+                  <span class="px-2 py-0.5 rounded-md bg-white/70">${convertCurrency(quote.price, 'PI')}</span>
+                </div>
               </div>
 
               <p class="text-[11px] text-slate-500 leading-relaxed">
@@ -907,7 +1000,7 @@
         price: quote.price,
         days: quote.days,
         files: state.orderForm.files.length ? [...state.orderForm.files] : ['بدون مرفقات'],
-        notes: state.orderForm.notes.trim() || 'لا توجد ملاحظات إضافية',
+        notes: ((state.orderForm.notes.trim() ? state.orderForm.notes.trim() + ' | ' : '') + 'الدفع: ' + (PAYMENT_METHODS.find(m => m.id === state.orderForm.paymentMethod)?.label || 'Pi') + ' (' + state.currency + ')'),
         status: 'جديد',
         createdAt: new Date().toISOString().slice(0, 10)
       };
@@ -960,11 +1053,23 @@
             <div><span class="font-bold">الخدمة:</span> ${newOrder.serviceTitle}</div>
             <div><span class="font-bold">الباقة:</span> ${newOrder.packageLabel}</div>
             <div><span class="font-bold">التكلفة:</span> ${formatDZD(newOrder.price)} • <span class="font-bold">المدة:</span> ${newOrder.days} يوم</div>
+            <div><span class="font-bold">المعادل الرقمي:</span> ${convertCurrency(newOrder.price, 'USD')} • ${convertCurrency(newOrder.price, 'EUR')} • ${convertCurrency(newOrder.price, 'PI')}</div>
+            <div><span class="font-bold">طريقة الدفع:</span> ${PAYMENT_METHODS.find(m => m.id === state.orderForm.paymentMethod)?.label || 'Pi Network'}</div>
           </div>
           <button onclick="payOrderWithPi('${newId}', ${newOrder.price}, '${newOrder.serviceTitle.replace(/'/g, '')}')" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm transition flex items-center justify-center gap-2">
             <i data-lucide="coins" class="w-4 h-4"></i>
             <span>ادفع الآن بعملة Pi (${Math.max(0.1, Number((newOrder.price / 250).toFixed(2)))} π)</span>
           </button>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="printOrderInvoice('${newId}')" class="py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs transition flex items-center justify-center gap-1.5">
+              <i data-lucide="printer" class="w-4 h-4"></i>
+              <span>فاتورة PDF</span>
+            </button>
+            <button onclick="shareOrderWhatsApp('${newId}')" class="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition flex items-center justify-center gap-1.5">
+              <i data-lucide="share-2" class="w-4 h-4"></i>
+              <span>إرسال واتساب</span>
+            </button>
+          </div>
           <div class="flex gap-2 pt-1">
             <button onclick="closeModal(); navigate('admin');" class="flex-1 py-2.5 rounded-xl bg-brand-600 text-white font-bold text-sm hover:bg-brand-700 transition">عرض في لوحة الإدارة</button>
             <button onclick="closeModal(); navigate('home');" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm hover:bg-slate-200 transition">العودة للرئيسية</button>
@@ -1210,8 +1315,55 @@
             <div class="bg-white rounded-2xl border border-slate-200 p-5">
               <div class="text-xs text-slate-500 font-bold">إجمالي قيمة الطلبات (${doneCount} مكتمل)</div>
               <div class="text-2xl font-extrabold text-slate-900 mt-1">${formatDZD(totalRev)}</div>
+              <div class="text-[11px] text-amber-600 font-bold mt-0.5">≈ ${(totalRev / PI_DZD_RATE).toFixed(2)} π</div>
             </div>
           </div>
+
+          <!-- Analytics & Top Services -->
+          ${(() => {
+            const totalCount = state.orders.length || 1;
+            const completionPct = Math.round((doneCount / totalCount) * 100);
+            const svcMap = {};
+            state.orders.forEach(o => {
+              if (!svcMap[o.serviceTitle]) svcMap[o.serviceTitle] = { count: 0, rev: 0 };
+              svcMap[o.serviceTitle].count += 1;
+              svcMap[o.serviceTitle].rev += (Number(o.price) || 0);
+            });
+            const topServices = Object.entries(svcMap).sort((a, b) => b[1].count - a[1].count).slice(0, 4);
+            return `
+              <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <i data-lucide="bar-chart-3" class="w-5 h-5 text-brand-600"></i>
+                    <h2 class="font-extrabold text-slate-900 text-base">تحليلات الأداء والخدمات</h2>
+                  </div>
+                  <span class="text-xs font-bold text-brand-700">نسبة الإنجاز: ${state.orders.length ? completionPct : 0}%</span>
+                </div>
+                <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                  <div class="h-full bg-gradient-to-l from-brand-500 to-emerald-500 rounded-full transition-all duration-500" style="width: ${state.orders.length ? completionPct : 0}%"></div>
+                </div>
+                ${topServices.length ? `
+                  <div class="space-y-2.5 pt-1">
+                    <div class="text-xs font-bold text-slate-500">أكثر الخدمات طلباً</div>
+                    ${topServices.map(([title, info]) => {
+                      const pct = Math.round((info.count / totalCount) * 100);
+                      return `
+                        <div class="space-y-1">
+                          <div class="flex items-center justify-between text-xs">
+                            <span class="font-bold text-slate-800 truncate max-w-[60%]">${title}</span>
+                            <span class="text-slate-500 font-semibold">${info.count} طلب • ${formatDZD(info.rev)}</span>
+                          </div>
+                          <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                            <div class="h-full bg-brand-600 rounded-full" style="width: ${pct}%"></div>
+                          </div>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                ` : '<p class="text-xs text-slate-400">ستظهر إحصائيات الخدمات الأكثر طلباً تلقائياً عند وصول الطلبات.</p>'}
+              </div>
+            `;
+          })()}
 
           <!-- Status Filter -->
           <div class="flex flex-wrap gap-2">
@@ -1305,6 +1457,124 @@
       }
     }
 
+
+    function renderMyOrders() {
+      if (!state.piUser || !state.piUser.username) {
+        return `
+          <div class="max-w-md mx-auto my-8 bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 text-center space-y-4 fade-in">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center">
+              <i data-lucide="package" class="w-7 h-7"></i>
+            </div>
+            <h1 class="text-xl font-extrabold text-slate-900">طلباتي</h1>
+            <p class="text-xs sm:text-sm text-slate-500 leading-relaxed">سجّل الدخول بحساب Pi لعرض جميع طلباتك تلقائياً ومتابعة حالتها وتحميل فواتيرك.</p>
+            <button onclick="signInWithPi(false)" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm transition flex items-center justify-center gap-2">
+              <i data-lucide="user-check" class="w-4 h-4"></i>
+              <span>تسجيل الدخول بحساب Pi</span>
+            </button>
+          </div>
+        `;
+      }
+      const uname = state.piUser.username.toLowerCase();
+      const myOrders = state.orders.filter(o => (o.piUsername || '').toLowerCase() === uname);
+      return `
+        <div class="space-y-6 fade-in">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h1 class="text-2xl font-extrabold text-slate-900">طلباتي (@${state.piUser.username})</h1>
+              <p class="text-sm text-slate-500">جميع الطلبات المرتبطة بحسابك في Pi Network</p>
+            </div>
+            <button onclick="navigate('order')" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold flex items-center gap-1.5 self-start">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>طلب خدمة جديدة</span>
+            </button>
+          </div>
+
+          ${myOrders.length === 0 ? `
+            <div class="bg-white rounded-3xl border border-slate-200 p-8 text-center space-y-3">
+              <div class="text-slate-400 text-sm">لا توجد طلبات مسجلة باسم @${state.piUser.username} حتى الآن.</div>
+              <button onclick="navigate('order')" class="px-5 py-2.5 rounded-xl bg-brand-600 text-white text-xs font-bold">اطلب خدمتك الأولى الآن</button>
+            </div>
+          ` : `
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${myOrders.map(o => `
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+                  <div class="flex items-center justify-between">
+                    <span class="font-extrabold text-brand-700 text-sm">${o.id}</span>
+                    <span class="px-2.5 py-1 rounded-full text-xs font-bold ${o.status === 'مكتمل' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}">${o.status}</span>
+                  </div>
+                  <div>
+                    <div class="font-bold text-slate-900 text-sm">${o.serviceTitle}</div>
+                    <div class="text-xs text-slate-500 mt-0.5">${o.packageLabel} • ${o.date}</div>
+                  </div>
+                  <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
+                    <span class="font-extrabold text-slate-900">${formatDZD(o.price)} <span class="text-amber-600">(≈ ${Math.max(0.1, Number((o.price / PI_DZD_RATE).toFixed(2)))} π)</span></span>
+                    <div class="flex items-center gap-1.5">
+                      <button onclick="printOrderInvoice('${o.id}')" class="px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold">PDF</button>
+                      <button onclick="shareOrderWhatsApp('${o.id}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold">واتساب</button>
+                    </div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function printOrderInvoice(id) {
+      const o = state.orders.find(x => x.id === id);
+      if (!o) return;
+      const root = document.getElementById('print-invoice-root');
+      if (!root) return;
+      const piEq = Math.max(0.1, Number((o.price / PI_DZD_RATE).toFixed(2)));
+      root.innerHTML = `
+        <div style="max-width: 680px; margin: 0 auto; font-family: Cairo, sans-serif; border: 1px solid #cbd5e1; border-radius: 16px; padding: 28px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #0f9c8c; padding-bottom: 16px; margin-bottom: 20px;">
+            <div>
+              <h1 style="font-size: 22px; font-weight: 800; margin: 0; color: #0f172a;">منصة الخدمات الرقمية</h1>
+              <p style="font-size: 12px; color: #0f9c8c; margin: 4px 0 0;">بإدارة عماد الدين • فاتورة / وصل طلب خدمة</p>
+            </div>
+            <div style="text-align: left;">
+              <div style="font-size: 16px; font-weight: 800; color: #0f9c8c;">${o.id}</div>
+              <div style="font-size: 12px; color: #64748b;">التاريخ: ${o.date}</div>
+            </div>
+          </div>
+          <table style="width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 20px;">
+            <tr><td style="padding: 8px 0; color: #64748b; width: 35%;">العميل:</td><td style="padding: 8px 0; font-weight: 700;">${o.clientName} (${o.contact})</td></tr>
+            <tr><td style="padding: 8px 0; color: #64748b;">الخدمة المطلوبة:</td><td style="padding: 8px 0; font-weight: 700;">${o.serviceTitle}</td></tr>
+            <tr><td style="padding: 8px 0; color: #64748b;">الباقة:</td><td style="padding: 8px 0; font-weight: 700;">${o.packageLabel}</td></tr>
+            <tr><td style="padding: 8px 0; color: #64748b;">مدة التنفيذ:</td><td style="padding: 8px 0; font-weight: 700;">${o.days} يوم</td></tr>
+            <tr><td style="padding: 8px 0; color: #64748b;">حالة الطلب:</td><td style="padding: 8px 0; font-weight: 700;">${o.status}</td></tr>
+            ${o.notes ? `<tr><td style="padding: 8px 0; color: #64748b;">ملاحظات:</td><td style="padding: 8px 0;">${o.notes}</td></tr>` : ''}
+          </table>
+          <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; display: flex; justify-content: space-between; align-items: center;">
+            <span style="font-weight: 700; font-size: 14px;">المبلغ الإجمالي</span>
+            <span style="font-weight: 800; font-size: 18px; color: #0f9c8c;">${formatDZD(o.price)} (≈ ${piEq} π)</span>
+          </div>
+          <p style="font-size: 11px; color: #94a3b8; text-align: center; margin-top: 24px;">شكراً لثقتكم بمنصة الخدمات الرقمية • يمكن تتبع الطلب عبر الموقع باستخدام الرقم ${o.id}</p>
+        </div>
+      `;
+      window.print();
+    }
+
+    function shareOrderWhatsApp(id) {
+      const o = state.orders.find(x => x.id === id);
+      if (!o) return;
+      const piEq = Math.max(0.1, Number((o.price / PI_DZD_RATE).toFixed(2)));
+      const text = [
+        `📄 *طلب خدمة جديد - منصة الخدمات الرقمية*`,
+        `• رقم الطلب: ${o.id}`,
+        `• العميل: ${o.clientName} (${o.contact})`,
+        `• الخدمة: ${o.serviceTitle}`,
+        `• الباقة: ${o.packageLabel}`,
+        `• التكلفة: ${formatDZD(o.price)} (≈ ${piEq} π)`,
+        `• المدة: ${o.days} يوم`,
+        `• الحالة: ${o.status}`,
+        o.notes ? `• ملاحظات: ${o.notes}` : ''
+      ].filter(Boolean).join('\n');
+      window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener');
+    }
+
     function viewOrderDetails(id) {
       const o = state.orders.find(x => x.id === id);
       if (!o) return;
@@ -1323,6 +1593,16 @@
             <div><span class="font-bold">المرفقات:</span> ${o.files.join('، ')}</div>
             <div class="p-3 rounded-xl bg-slate-50 text-xs"><span class="font-bold block mb-1">الملاحظات:</span>${o.notes}</div>
           </div>
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button onclick="printOrderInvoice('${o.id}')" class="py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs transition flex items-center justify-center gap-1.5">
+              <i data-lucide="printer" class="w-4 h-4"></i>
+              <span>فاتورة PDF</span>
+            </button>
+            <button onclick="shareOrderWhatsApp('${o.id}')" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition flex items-center justify-center gap-1.5">
+              <i data-lucide="share-2" class="w-4 h-4"></i>
+              <span>إرسال واتساب</span>
+            </button>
+          </div>
           <button onclick="closeModal()" class="w-full py-2.5 rounded-xl bg-slate-900 text-white font-bold text-sm">إغلاق</button>
         </div>
       `);
@@ -1337,6 +1617,7 @@
       else if (state.page === 'about') main.innerHTML = renderAbout();
       else if (state.page === 'faq') main.innerHTML = renderFaq();
       else if (state.page === 'contact') main.innerHTML = renderContact();
+      else if (state.page === 'my-orders') main.innerHTML = renderMyOrders();
       else if (state.page === 'admin') main.innerHTML = renderAdmin();
 
       updateNavActive();
@@ -1481,6 +1762,26 @@
         if (state.page === 'admin') render();
       }
     }
+
+    // Interactive Brand Logo Quick Menu
+    function toggleBrandMenu(e) {
+      if (e) e.stopPropagation();
+      const menu = document.getElementById('brand-quick-menu');
+      if (!menu) return;
+      menu.classList.toggle('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+    function closeBrandMenu() {
+      const menu = document.getElementById('brand-quick-menu');
+      if (menu) menu.classList.add('hidden');
+    }
+    document.addEventListener('click', (e) => {
+      const menu = document.getElementById('brand-quick-menu');
+      const btn = document.getElementById('brand-logo-btn');
+      if (menu && !menu.classList.contains('hidden') && !menu.contains(e.target) && (!btn || !btn.contains(e.target))) {
+        menu.classList.add('hidden');
+      }
+    });
 
     // Theme Management (Light / Dark)
     function applyTheme(isDark) {
