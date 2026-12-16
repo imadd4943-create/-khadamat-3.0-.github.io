@@ -67,6 +67,7 @@
     }
     html.dark input::placeholder, html.dark textarea::placeholder { color: #64748b !important; }
     html.dark #modal-box { background-color: #111827 !important; border: 1px solid #1e293b; }
+    html.dark #mobile-bottom-nav { background-color: rgba(15, 23, 42, 0.95) !important; border-color: #1e293b !important; }
     @media print {
       body > *:not(#print-invoice-root) { display: none !important; }
       #print-invoice-root { display: block !important; position: static !important; width: 100% !important; background: #ffffff !important; color: #0f172a !important; padding: 24px !important; }
@@ -80,7 +81,7 @@
   <div id="toast-container" class="fixed bottom-4 left-4 z-50 flex flex-col gap-2 max-w-sm"></div>
 
   <!-- Interactive Smart Support Bot -->
-  <div id="bot-widget" class="fixed bottom-4 right-4 z-40" dir="rtl">
+  <div id="bot-widget" class="fixed bottom-20 right-4 lg:bottom-5 lg:right-5 z-40" dir="rtl">
     <button id="bot-fab" onclick="toggleBotWindow()" class="w-13 h-13 px-4 py-3 rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700 text-white shadow-lg hover:shadow-xl hover:scale-105 active:scale-95 transition-all flex items-center gap-2 font-bold text-xs sm:text-sm" aria-label="المساعد التفاعلي">
       <span class="relative flex h-2.5 w-2.5">
         <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-300 opacity-75"></span>
@@ -90,7 +91,7 @@
       <span class="hidden sm:inline">مساعد المنصة</span>
     </button>
 
-    <div id="bot-window" class="hidden fixed bottom-20 right-4 w-[calc(100vw-2rem)] sm:w-96 bg-white rounded-3xl border border-slate-200 shadow-2xl overflow-hidden flex flex-col max-h-[72vh] fade-in">
+    <div id="bot-window" class="hidden fixed bottom-36 right-4 lg:bottom-20 lg:right-5 w-[calc(100vw-2rem)] sm:w-96 bg-white rounded-3xl border border-slate-200 shadow-2xl overflow-hidden flex flex-col max-h-[72vh] fade-in">
       <div class="bg-gradient-to-l from-brand-700 to-brand-900 text-white px-4 py-3 flex items-center justify-between">
         <div class="flex items-center gap-2.5">
           <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center">
@@ -120,6 +121,30 @@
       </form>
     </div>
   </div>
+
+  <!-- Mobile App Bottom Navigation Bar -->
+  <nav id="mobile-bottom-nav" class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200 px-2 py-1.5 grid grid-cols-5 gap-1 shadow-[0_-4px_20px_rgba(15,23,42,0.06)]">
+    <button data-nav="home" onclick="navigate('home')" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[11px] font-bold transition">
+      <i data-lucide="home" class="w-4 h-4 mb-0.5"></i>
+      <span>الرئيسية</span>
+    </button>
+    <button data-nav="services" onclick="navigate('services')" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[11px] font-bold transition">
+      <i data-lucide="grid" class="w-4 h-4 mb-0.5"></i>
+      <span>الخدمات</span>
+    </button>
+    <button data-nav="order" onclick="navigate('order')" class="flex flex-col items-center justify-center py-1 rounded-xl bg-brand-600 text-white text-[11px] font-extrabold shadow-sm active:scale-95 transition">
+      <i data-lucide="plus-circle" class="w-4 h-4 mb-0.5"></i>
+      <span>اطلب الآن</span>
+    </button>
+    <button data-nav="my-orders" onclick="navigate('my-orders')" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[11px] font-bold transition">
+      <i data-lucide="package" class="w-4 h-4 mb-0.5"></i>
+      <span>طلباتي</span>
+    </button>
+    <button data-nav="contact" onclick="navigate('contact')" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[11px] font-bold transition">
+      <i data-lucide="message-circle" class="w-4 h-4 mb-0.5"></i>
+      <span>تواصل</span>
+    </button>
+  </nav>
 
   <!-- Navbar -->
   <header class="bg-white/95 backdrop-blur border-b border-slate-200 sticky top-0 z-40">
@@ -218,7 +243,7 @@
   </header>
 
   <!-- Main Content -->
-  <main id="app-content" class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8"></main>
+  <main id="app-content" class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 pb-24 lg:pb-10"></main>
 
   <!-- Order Confirmation / Invoice Modal -->
   <div id="modal-overlay" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
@@ -647,14 +672,20 @@
                 نوفر للأفراد والطلبة وأصحاب المشاريع الصغيرة واجهة موثوقة لطلب الخدمات ومتابعتها عبر حاسبة فورية ونظام تأكيد مباشر.
               </p>
               <div class="flex flex-wrap gap-3 pt-1">
-                <button onclick="navigate('order')" class="px-5 py-3 rounded-xl bg-brand-500 hover:bg-brand-200 hover:text-brand-900 text-slate-900 font-extrabold text-sm transition flex items-center gap-2 shadow">
+                <button onclick="navigate('order')" class="px-5 py-3 rounded-xl bg-brand-500 hover:bg-brand-200 hover:text-brand-900 text-slate-900 font-extrabold text-sm transition flex items-center gap-2 shadow-lg shadow-brand-900/30">
                   <i data-lucide="plus-circle" class="w-4 h-4"></i>
                   اطلب خدمة الآن
                 </button>
-                <button onclick="navigate('services')" class="px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-sm transition flex items-center gap-2">
+                <button onclick="navigate('services')" class="px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 backdrop-blur text-white font-bold text-sm transition flex items-center gap-2 border border-white/15">
                   <i data-lucide="list" class="w-4 h-4"></i>
                   استعرض الأسعار والباقات
                 </button>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-3 border-t border-white/15 text-[11px] font-bold text-brand-100">
+                <div class="flex items-center gap-1.5"><i data-lucide="clock" class="w-3.5 h-3.5 text-brand-200"></i><span>تسليم 24-72 ساعة</span></div>
+                <div class="flex items-center gap-1.5"><i data-lucide="coins" class="w-3.5 h-3.5 text-amber-300"></i><span>دفع Pi وعملات أجنبية</span></div>
+                <div class="flex items-center gap-1.5"><i data-lucide="file-check" class="w-3.5 h-3.5 text-emerald-300"></i><span>فواتير PDF فورية</span></div>
+                <div class="flex items-center gap-1.5"><i data-lucide="bot" class="w-3.5 h-3.5 text-brand-200"></i><span>مساعد ذكي 24/7</span></div>
               </div>
             </div>
             <!-- Decorative circles -->
