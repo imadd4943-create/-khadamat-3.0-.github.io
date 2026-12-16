@@ -475,8 +475,27 @@
 
     // إعدادات Cloudflare Worker API (يمكن تعديلها هنا أو من لوحة الإدارة)
     const DEFAULT_CLOUD_CONFIG = {
-      workerUrl: 'https://khadamat-api.imadd4943.workers.dev'
+      workerUrl: 'https://khadamat-api.imadd4943.workers.dev',
+      whatsapp: '',
+      baridimob: '',
+      wisePaysera: '',
+      usdtWallet: ''
     };
+
+    const REVIEWS_KEY = 'khadamat_reviews_v1';
+    function loadReviews() {
+      try {
+        const raw = localStorage.getItem(REVIEWS_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length) return parsed;
+        }
+      } catch (e) {}
+      return TESTIMONIALS.map(t => ({ ...t, stars: 5 }));
+    }
+    function saveReviews(list) {
+      try { localStorage.setItem(REVIEWS_KEY, JSON.stringify(list)); } catch (e) {}
+    }
 
     function loadCloudConfig() {
       try {
@@ -657,7 +676,16 @@
     // ====== Page Renderers ======
     function renderHome() {
       return `
-        <div class="space-y-12 fade-in">
+        <div class="space-y-8 sm:space-y-12 fade-in">
+          <!-- Promo Announcement Banner -->
+          <div class="rounded-2xl bg-gradient-to-l from-amber-500/15 via-brand-500/15 to-emerald-500/15 border border-brand-200 px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2 font-bold text-slate-800">
+              <span class="px-2 py-0.5 rounded-md bg-brand-600 text-white text-[10px] font-extrabold">جديد</span>
+              <span>ادفع بعملة <b>Pi (π)</b> أو بالعملات الأجنبية مع فواتير PDF فورية ومساعد ذكي 24/7</span>
+            </div>
+            <button onclick="navigate('order')" class="px-3 py-1 rounded-lg bg-brand-600 hover:bg-brand-700 text-white font-bold text-[11px] transition shrink-0">ابدأ طلبك</button>
+          </div>
+
           <!-- Hero -->
           <section class="relative overflow-hidden rounded-3xl bg-gradient-to-bl from-brand-800 via-brand-700 to-slate-900 text-white p-6 sm:p-10 shadow-lg">
             <div class="max-w-2xl space-y-5 relative z-10">
@@ -709,7 +737,7 @@
               ${CATEGORIES.filter(c => c.id !== 'all').map(cat => {
                 const count = SERVICES.filter(s => s.category === cat.id).length;
                 return `
-                  <button onclick="state.selectedCategory='${cat.id}'; navigate('services')" class="text-right bg-white p-5 rounded-2xl border border-slate-200 hover:border-brand-500 hover:shadow-md transition group">
+                  <button onclick="state.selectedCategory='${cat.id}'; navigate('services')" class="text-right bg-white p-5 rounded-2xl border border-slate-200 hover:border-brand-500 hover:-translate-y-1 hover:shadow-lg transition-all duration-200 group">
                     <div class="w-11 h-11 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center mb-3 group-hover:bg-brand-600 group-hover:text-white transition">
                       <i data-lucide="${cat.icon}" class="w-5 h-5"></i>
                     </div>
@@ -769,16 +797,18 @@
             </div>
 
             <div class="lg:col-span-2 bg-white rounded-3xl border border-slate-200 p-6 space-y-4">
-              <h3 class="text-lg font-extrabold text-slate-900">آراء العملاء</h3>
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-lg font-extrabold text-slate-900">آراء العملاء</h3>
+                <button onclick="openReviewModal()" class="px-3 py-1.5 rounded-xl bg-brand-50 text-brand-700 hover:bg-brand-100 text-xs font-bold transition flex items-center gap-1">
+                  <i data-lucide="star" class="w-3.5 h-3.5"></i>
+                  <span>أضف تقييمك</span>
+                </button>
+              </div>
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                ${TESTIMONIALS.map(t => `
+                ${loadReviews().slice(0, 6).map(t => `
                   <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100 space-y-2">
-                    <div class="flex items-center gap-1 text-amber-400">
-                      <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
-                      <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
-                      <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
-                      <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
-                      <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
+                    <div class="flex items-center gap-0.5 text-amber-400">
+                      ${Array.from({ length: Number(t.stars) || 5 }).map(() => '<i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>').join('')}
                     </div>
                     <p class="text-xs text-slate-700 leading-relaxed">"${t.text}"</p>
                     <div class="pt-1">
@@ -1133,19 +1163,43 @@
             <div><span class="font-bold">التكلفة:</span> ${formatDZD(newOrder.price)} • <span class="font-bold">المدة:</span> ${newOrder.days} يوم</div>
             <div><span class="font-bold">المعادل الرقمي:</span> ${convertCurrency(newOrder.price, 'USD')} • ${convertCurrency(newOrder.price, 'EUR')} • ${convertCurrency(newOrder.price, 'PI')}</div>
             <div><span class="font-bold">طريقة الدفع:</span> ${PAYMENT_METHODS.find(m => m.id === state.orderForm.paymentMethod)?.label || 'Pi Network'}</div>
+            <div class="p-3 rounded-xl bg-brand-50 border border-brand-200 text-brand-900 space-y-1.5">
+              <div class="font-extrabold flex items-center gap-1.5">
+                <i data-lucide="wallet" class="w-4 h-4 text-brand-700"></i>
+                <span>بيانات الدفع المدمجة للطلب (${newId})</span>
+              </div>
+              ${(() => {
+                const cfg = loadCloudConfig();
+                const pm = state.orderForm.paymentMethod;
+                if (pm === 'pi') {
+                  return `<div>المبلغ المطلوب: <b>${convertCurrency(newOrder.price, 'PI')}</b> • اضغط زر الدفع بـ Pi بالأسفل لإتمام العملية فوراً.</div>`;
+                }
+                if (pm === 'baridimob') {
+                  return `<div>المبلغ: <b>${formatDZD(newOrder.price)}</b> • بريدي موب / RIP: <span class="font-mono font-bold select-all">${cfg.baridimob || 'يُضبط من لوحة الإدارة أو يُرسل عند المراجعة'}</span></div>`;
+                }
+                if (pm === 'wise_paysera') {
+                  return `<div>المبلغ: <b>${convertCurrency(newOrder.price, 'EUR')}</b> (${convertCurrency(newOrder.price, 'USD')}) • Wise / Paysera: <span class="font-mono font-bold select-all">${cfg.wisePaysera || 'يُضبط من لوحة الإدارة أو يُرسل عند المراجعة'}</span></div>`;
+                }
+                if (pm === 'usdt') {
+                  return `<div>المبلغ: <b>${convertCurrency(newOrder.price, 'USD')} USDT</b> • المحفظة / Binance Pay: <span class="font-mono font-bold select-all">${cfg.usdtWallet || 'يُضبط من لوحة الإدارة أو يُرسل عند المراجعة'}</span></div>`;
+                }
+                return '';
+              })()}
+              <div class="text-[11px] text-brand-700">ملاحظة: أرفق رقم الطلب <b>${newId}</b> في خانة المرجع عند التحويل.</div>
+            </div>
           </div>
           <button onclick="payOrderWithPi('${newId}', ${newOrder.price}, '${newOrder.serviceTitle.replace(/'/g, '')}')" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm transition flex items-center justify-center gap-2">
             <i data-lucide="coins" class="w-4 h-4"></i>
             <span>ادفع الآن بعملة Pi (${Math.max(0.1, Number((newOrder.price / 250).toFixed(2)))} π)</span>
           </button>
           <div class="grid grid-cols-2 gap-2">
-            <button onclick="printOrderInvoice('${newId}')" class="py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs transition flex items-center justify-center gap-1.5">
+            <button onclick="printOrderInvoice('${newId}')" class="py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs transition flex items-center justify-center gap-1.5">
               <i data-lucide="printer" class="w-4 h-4"></i>
-              <span>فاتورة PDF</span>
+              <span>طباعة الفاتورة</span>
             </button>
-            <button onclick="shareOrderWhatsApp('${newId}')" class="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition flex items-center justify-center gap-1.5">
-              <i data-lucide="share-2" class="w-4 h-4"></i>
-              <span>إرسال واتساب</span>
+            <button onclick="downloadOrderInvoice('${newId}')" class="py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition flex items-center justify-center gap-1.5">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              <span>تحميل الفاتورة</span>
             </button>
           </div>
           <div class="flex gap-2 pt-1">
@@ -1470,6 +1524,15 @@
               <input id="new-admin-pin" type="password" minlength="4" placeholder="تغيير رمز مرور الإدارة (الافتراضي: 2026)" class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-brand-600" />
               <button type="submit" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition whitespace-nowrap">تحديث رمز المرور</button>
             </form>
+            <form onsubmit="savePaymentSettings(event)" class="pt-3 border-t border-slate-100 space-y-2.5">
+              <div class="text-xs font-extrabold text-slate-800">بيانات الدفع الرقمي (تظهر للعملاء عند تأكيد الطلب)</div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <input id="cfg-baridimob" type="text" value="${loadCloudConfig().baridimob || ''}" placeholder="حساب بريدي موب / RIP" class="px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-brand-600" />
+                <input id="cfg-wise" type="text" value="${loadCloudConfig().wisePaysera || ''}" placeholder="بريد Wise أو Paysera" class="px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-brand-600" />
+                <input id="cfg-usdt" type="text" value="${loadCloudConfig().usdtWallet || ''}" placeholder="معرف Binance Pay أو محفظة USDT" class="px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-brand-600" />
+              </div>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition">حفظ بيانات الدفع</button>
+            </form>
           </div>
 
           <!-- Orders Table -->
@@ -1587,8 +1650,7 @@
                   <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
                     <span class="font-extrabold text-slate-900">${formatDZD(o.price)} <span class="text-amber-600">(≈ ${Math.max(0.1, Number((o.price / PI_DZD_RATE).toFixed(2)))} π)</span></span>
                     <div class="flex items-center gap-1.5">
-                      <button onclick="printOrderInvoice('${o.id}')" class="px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold">PDF</button>
-                      <button onclick="shareOrderWhatsApp('${o.id}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold">واتساب</button>
+                      <button onclick="printOrderInvoice('${o.id}')" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold">فاتورة PDF</button>
                     </div>
                   </div>
                 </div>
@@ -1635,6 +1697,23 @@
       window.print();
     }
 
+    function downloadOrderInvoice(id) {
+      const o = state.orders.find(x => x.id === id);
+      if (!o) return;
+      const piEq = Math.max(0.1, Number((o.price / PI_DZD_RATE).toFixed(2)));
+      const usdEq = convertCurrency(o.price, 'USD');
+      const eurEq = convertCurrency(o.price, 'EUR');
+      const docHtml = `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>فاتورة ${o.id}</title><style>body{font-family:Tahoma,Arial,sans-serif;background:#f8fafc;padding:24px;color:#0f172a}.card{max-width:680px;margin:0 auto;background:#fff;border:1px solid #cbd5e1;border-radius:16px;padding:28px}table{width:100%;border-collapse:collapse;font-size:14px}td{padding:8px 0;border-bottom:1px solid #f1f5f9}.total{background:#effcfb;border:1px solid #b2eee7;border-radius:12px;padding:14px;margin-top:16px;display:flex;justify-content:space-between;font-weight:bold}</style></head><body><div class="card"><h1 style="margin:0;color:#0f9c8c">منصة الخدمات الرقمية</h1><p style="margin:4px 0 16px;color:#64748b">بإدارة عماد الدين • فاتورة الطلب ${o.id} (${o.date})</p><table><tr><td>العميل:</td><td><b>${o.clientName} (${o.contact})</b></td></tr><tr><td>الخدمة:</td><td><b>${o.serviceTitle}</b></td></tr><tr><td>الباقة:</td><td><b>${o.packageLabel}</b></td></tr><tr><td>المدة:</td><td><b>${o.days} يوم</b></td></tr><tr><td>الحالة:</td><td><b>${o.status}</b></td></tr></table><div class="total"><span>المبلغ الإجمالي</span><span>${formatDZD(o.price)} | ${usdEq} | ${eurEq} | ${piEq} π</span></div></div></body></html>`;
+      const blob = new Blob([docHtml], { type: 'text/html;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `invoice-${o.id}.html`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      showToast('تم تحميل ملف الفاتورة ' + o.id);
+    }
+
     function shareOrderWhatsApp(id) {
       const o = state.orders.find(x => x.id === id);
       if (!o) return;
@@ -1650,7 +1729,8 @@
         `• الحالة: ${o.status}`,
         o.notes ? `• ملاحظات: ${o.notes}` : ''
       ].filter(Boolean).join('\n');
-      window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener');
+      const waPhone = (loadCloudConfig().whatsapp || '').replace(/[^0-9]/g, '');
+      window.open('https://wa.me/' + waPhone + '?text=' + encodeURIComponent(text), '_blank', 'noopener');
     }
 
     function viewOrderDetails(id) {
@@ -1671,16 +1751,10 @@
             <div><span class="font-bold">المرفقات:</span> ${o.files.join('، ')}</div>
             <div class="p-3 rounded-xl bg-slate-50 text-xs"><span class="font-bold block mb-1">الملاحظات:</span>${o.notes}</div>
           </div>
-          <div class="grid grid-cols-2 gap-2 pt-1">
-            <button onclick="printOrderInvoice('${o.id}')" class="py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs transition flex items-center justify-center gap-1.5">
-              <i data-lucide="printer" class="w-4 h-4"></i>
-              <span>فاتورة PDF</span>
-            </button>
-            <button onclick="shareOrderWhatsApp('${o.id}')" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition flex items-center justify-center gap-1.5">
-              <i data-lucide="share-2" class="w-4 h-4"></i>
-              <span>إرسال واتساب</span>
-            </button>
-          </div>
+          <button onclick="printOrderInvoice('${o.id}')" class="w-full py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs transition flex items-center justify-center gap-1.5">
+            <i data-lucide="printer" class="w-4 h-4"></i>
+            <span>طباعة / تحميل فاتورة PDF</span>
+          </button>
           <button onclick="closeModal()" class="w-full py-2.5 rounded-xl bg-slate-900 text-white font-bold text-sm">إغلاق</button>
         </div>
       `);
@@ -1892,8 +1966,71 @@
       syncOrdersFromCloud();
     });
 
+    function savePaymentSettings(e) {
+      e.preventDefault();
+      const prev = loadCloudConfig();
+      saveCloudConfig({
+        ...prev,
+        baridimob: (document.getElementById('cfg-baridimob')?.value || '').trim(),
+        wisePaysera: (document.getElementById('cfg-wise')?.value || '').trim(),
+        usdtWallet: (document.getElementById('cfg-usdt')?.value || '').trim()
+      });
+      showToast('تم حفظ بيانات الدفع بنجاح');
+    }
+
+    function openReviewModal(prefillService = '') {
+      const defaultName = state.piUser?.username ? '@' + state.piUser.username : '';
+      openModal(`
+        <div class="space-y-4 text-right">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h3 class="text-lg font-extrabold text-slate-900">أضف تقييمك للمنصة</h3>
+            <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
+          </div>
+          <form onsubmit="submitReview(event)" class="space-y-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">اسمك أو حسابك *</label>
+              <input id="rev-name" type="text" required value="${defaultName}" placeholder="مثال: أمين ب." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-brand-600" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">الخدمة / الصفة *</label>
+              <input id="rev-role" type="text" required value="${prefillService}" placeholder="مثال: تصميم CV أو طالب ماستر" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-brand-600" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">التقييم (نجوم)</label>
+              <select id="rev-stars" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-brand-600">
+                <option value="5">★★★★★ (5/5 ممتاز)</option>
+                <option value="4">★★★★ (4/5 جيد جداً)</option>
+                <option value="3">★★★ (3/5 جيد)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">رأيك في الخدمة *</label>
+              <textarea id="rev-text" rows="3" required placeholder="شاركنا تجربتك مع الخدمة والسرعة..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-brand-600"></textarea>
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm transition">نشر التقييم</button>
+          </form>
+        </div>
+      `);
+    }
+
+    function submitReview(e) {
+      e.preventDefault();
+      const name = document.getElementById('rev-name').value.trim();
+      const role = document.getElementById('rev-role').value.trim();
+      const stars = Number(document.getElementById('rev-stars').value) || 5;
+      const text = document.getElementById('rev-text').value.trim();
+      const list = loadReviews();
+      list.unshift({ name, role, stars, text });
+      saveReviews(list);
+      closeModal();
+      showToast('شكراً لك! تم نشر تقييمك بنجاح');
+      render();
+    }
+
     function applyCloudConfig() {
+      const prev = loadCloudConfig();
       const cfg = {
+        ...prev,
         workerUrl: document.getElementById('cfg-worker-url').value.trim()
       };
       saveCloudConfig(cfg);
