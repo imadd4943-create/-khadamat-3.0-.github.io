@@ -20,14 +20,14 @@
           },
           colors: {
             brand: {
-              50: '#effcfb',
-              100: '#d7f7f3',
-              200: '#b2eee7',
-              500: '#15d1bb',
-              600: '#0f9c8c',
-              700: '#0d7c70',
-              800: '#0f625a',
-              900: '#11514b',
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              200: '#c7d2fe',
+              500: '#06b6d4',
+              600: '#4338ca',
+              700: '#3730a3',
+              800: '#312e81',
+              900: '#1e1b4b',
             }
           }
         }
@@ -54,9 +54,9 @@
     html.dark .text-slate-600 { color: #94a3b8 !important; }
     html.dark .text-slate-500 { color: #94a3b8 !important; }
     html.dark .border-slate-200, html.dark .border-slate-100 { border-color: #1e293b !important; }
-    html.dark .bg-brand-50 { background-color: rgba(15, 156, 140, 0.14) !important; }
-    html.dark .text-brand-800, html.dark .text-brand-700 { color: #5eead4 !important; }
-    html.dark .border-brand-200 { border-color: rgba(21, 209, 187, 0.3) !important; }
+    html.dark .bg-brand-50 { background-color: rgba(99, 102, 241, 0.16) !important; }
+    html.dark .text-brand-800, html.dark .text-brand-700 { color: #a5b4fc !important; }
+    html.dark .border-brand-200 { border-color: rgba(129, 140, 248, 0.35) !important; }
     html.dark .bg-amber-50 { background-color: rgba(245, 158, 11, 0.14) !important; }
     html.dark .text-amber-800 { color: #fcd34d !important; }
     html.dark .border-amber-300 { border-color: rgba(251, 191, 36, 0.35) !important; }
@@ -152,9 +152,36 @@
       <div class="flex items-center justify-between h-16 gap-3">
         <!-- Brand (Interactive App Logo + Title) -->
         <div class="relative flex items-center gap-2 min-w-0">
-          <button id="brand-logo-btn" onclick="toggleBrandMenu(event)" class="relative w-10 h-10 sm:w-11 sm:h-11 rounded-xl overflow-hidden shadow-md ring-2 ring-brand-500/40 hover:ring-brand-400 hover:scale-105 active:scale-95 transition-all duration-200 shrink-0 focus:outline-none" title="قائمة المنصة السريعة" aria-label="شعار المنصة والقائمة السريعة">
-            <img src="data:image/webp;base64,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" alt="شعار منصة الخدمات الرقمية" class="w-full h-full object-cover" />
-            <span class="absolute bottom-0.5 right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-white animate-pulse"></span>
+          <button id="brand-logo-btn" onclick="toggleBrandMenu(event)" class="relative w-11 h-11 sm:w-12 sm:h-12 rounded-2xl overflow-hidden bg-gradient-to-br from-brand-500/20 via-white/30 to-brand-700/20 backdrop-blur-md border border-white/60 ring-1 ring-brand-500/40 shadow-[0_6px_18px_rgba(21,209,187,0.35)] hover:scale-105 active:scale-95 transition-all duration-200 shrink-0 flex flex-col items-center justify-center focus:outline-none" title="قائمة المنصة السريعة" aria-label="شعار المنصة والقائمة السريعة">
+            <svg viewBox="0 0 64 64" class="w-9 h-9 sm:w-10 sm:h-10" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Nucleus -->
+              <circle cx="32" cy="27" r="4.5" fill="#4338ca"/>
+              <circle cx="32" cy="27" r="2.2" fill="#fbbf24"/>
+              <!-- Orbit 1 -->
+              <g transform="rotate(-30 32 27)">
+                <ellipse cx="32" cy="27" rx="18" ry="6.5" stroke="#4f46e5" stroke-width="1.6" stroke-opacity="0.75"/>
+                <circle r="2.3" fill="#22d3ee">
+                  <animateMotion dur="2.6s" repeatCount="indefinite" path="M 14,27 A 18,6.5 0 1,0 50,27 A 18,6.5 0 1,0 14,27"/>
+                </circle>
+              </g>
+              <!-- Orbit 2 -->
+              <g transform="rotate(30 32 27)">
+                <ellipse cx="32" cy="27" rx="18" ry="6.5" stroke="#7c3aed" stroke-width="1.6" stroke-opacity="0.75"/>
+                <circle r="2.3" fill="#f59e0b">
+                  <animateMotion dur="3.1s" repeatCount="indefinite" path="M 50,27 A 18,6.5 0 1,0 14,27 A 18,6.5 0 1,0 50,27"/>
+                </circle>
+              </g>
+              <!-- Orbit 3 -->
+              <g transform="rotate(90 32 27)">
+                <ellipse cx="32" cy="27" rx="18" ry="6.5" stroke="#06b6d4" stroke-width="1.6" stroke-opacity="0.7"/>
+                <circle r="2.2" fill="#4338ca">
+                  <animateMotion dur="2.2s" repeatCount="indefinite" path="M 14,27 A 18,6.5 0 1,0 50,27 A 18,6.5 0 1,0 14,27"/>
+                </circle>
+              </g>
+              <!-- 3.0 Text underneath -->
+              <text x="32" y="57" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="12" fill="#312e81">3.0</text>
+            </svg>
+            <span class="pointer-events-none absolute inset-0 bg-gradient-to-tr from-transparent via-white/40 to-white/10"></span>
           </button>
           <button onclick="navigate('home')" class="text-right focus:outline-none min-w-0">
             <div class="font-extrabold text-slate-900 text-xs sm:text-base leading-tight whitespace-nowrap">منصة الخدمات الرقمية</div>
@@ -214,7 +241,8 @@
 
         <!-- Actions -->
         <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <button id="pi-auth-btn" onclick="signInWithPi()" class="px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-bold border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 transition flex items-center gap-1">
+          <button id="pi-auth-btn" onclick="signInWithPi()" class="px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-bold border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 transition flex items-center gap-1.5">
+            <span id="pi-online-dot" class="hidden w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
             <i data-lucide="user-check" class="w-4 h-4 shrink-0"></i>
             <span id="pi-auth-label" class="max-w-[78px] sm:max-w-none truncate">دخول Pi</span>
           </button>
@@ -387,19 +415,19 @@
     const FAQS = [
       {
         q: 'متى يبدأ احتساب مدة التسليم؟',
-        a: 'يبدأ عدّاد مدة التسليم فور اكتمال استلام كافة البيانات والملفات المطلوبة من العميل وتأكيد الدفع أو العربون، لتجنب أي تأخير ناتج عن نقص المعلومات.'
+        a: 'يبدأ عدّاد مدة التسليم فور اكتمال استلام كافة البيانات والملفات المطلوبة وتأكيد الدفع أو العربون، مع مراجعة الطلب وفرزه خلال ساعة واحدة من الاستقبال.'
       },
       {
         q: 'كم عدد التعديلات المشمولة في السعر؟',
-        a: 'تتضمن كل خدمة عدداً محدداً وواضحاً من جولات التعديل (غالباً جولة إلى جولتين) مذكوراً في دليل الخدمات، وذلك لضمان سرعة التسليم ومنع التعديلات المفتوحة.'
+        a: 'تتضمن كل خدمة جولة تعديلات مجانية خلال 48 ساعة من التسليم (وفق الجولات المحددة في دليل الخدمات) لضمان جودة العمل ومطابقته لتوقعاتك.'
       },
       {
-        q: 'كيف يتم التعامل مع خصوصية ملفاتي وبياناتي؟',
-        a: 'نلتزم بالسرية التامة لجميع الوثائق والبيانات الشخصية، ويتم حذف ملفات العملاء الحساسة نهائياً بعد انقضاء فترة محددة من إتمام التسليم.'
+        q: 'سياسة الخصوصية وحفظ البيانات (قاعدة الـ 15 يوماً)',
+        a: 'تُحفظ جميع الوثائق الحساسة (الهوية، السير الذاتية، الشهادات، والملفات الإدارية) في مجلدات مؤمّنة ومعزولة، ويتم حذفها نهائياً بعد 15 يوماً من تسليم الطلب—كما يحق لك طلب الحذف الفوري بعد الاستلام دون مشاركتها مع أي طرف ثالث.'
       },
       {
-        q: 'ما هي شروط وطرق الدفع؟',
-        a: 'يتم الاتفاق على الدفع الكلي أو دفع عربون مسبق قبل الشروع في التنفيذ لضمان الجدية، عبر قنوات الدفع الإلكترونية أو البريدية المتاحة محلياً.'
+        q: 'ما هي شروط وطرق الدفع المتاحة؟',
+        a: 'الخدمات السريعة (أقل من 24 ساعة) تُسدّد 100% مسبقاً، والمشاريع التجارية والتقنية تعتمد 50% عربون عند البدء و50% عند جاهزية التسليم. نقبل بريدي موب (BaridiMob)، البطاقة الذهبية/CIB، Pi Network (π)، وWise/Paysera/USDT.'
       }
     ];
 
@@ -562,6 +590,12 @@
       EUR: { code: 'EUR', label: 'يورو (€ EUR)', symbol: '€', rate: 260 },
       PI:  { code: 'PI',  label: 'باي (π Pi)', symbol: 'π', rate: 250 }
     };
+    const DISCOUNT_TIERS = [
+      { id: 'standard', label: 'زبون عادي (عرض شهر)', pct: 20, desc: 'خصم 20% لمدة شهر واحد' },
+      { id: 'student',  label: 'الطلبة والباحثون',      pct: 50, desc: 'خصم 50% دائم للطلبة' },
+      { id: 'annual',   label: 'اشتراك سنوي',           pct: 40, desc: 'خصم 40% للاشتراك السنوي' },
+      { id: 'special',  label: 'ذوو الاحتياجات الخاصة', pct: 80, desc: 'خصم تضامني خاص 80%' }
+    ];
     const PAYMENT_METHODS = [
       { id: 'pi', label: 'Pi Network (π)', desc: 'دفع فوري بالعملة الرقمية' },
       { id: 'baridimob', label: 'بريدي موب / CCP', desc: 'تحويل محلي بالدينار دج' },
@@ -580,6 +614,7 @@
       orderForm: {
         serviceId: SERVICES[0].id,
         packageId: 'basic',
+        discountId: 'standard',
         paymentMethod: 'pi',
         clientName: '',
         contact: '',
@@ -603,12 +638,14 @@
       return c.code === 'PI' ? `${val} π` : `${c.symbol}${val}`;
     }
 
-    function calcOrderQuote(serviceId, packageId) {
+    function calcOrderQuote(serviceId, packageId, discountId = state.orderForm.discountId || 'standard') {
       const svc = SERVICES.find(s => s.id === serviceId) || SERVICES[0];
       const pkg = PACKAGES.find(p => p.id === packageId) || PACKAGES[0];
-      const price = Math.round((svc.basePrice * pkg.multiplier) / 10) * 10;
+      const discount = DISCOUNT_TIERS.find(d => d.id === discountId) || DISCOUNT_TIERS[0];
+      const originalPrice = Math.round((svc.basePrice * pkg.multiplier) / 10) * 10;
+      const price = Math.max(50, Math.round((originalPrice * (1 - discount.pct / 100)) / 10) * 10);
       const days = Math.max(1, svc.days + pkg.extraDays);
-      return { svc, pkg, price, days };
+      return { svc, pkg, discount, originalPrice, price, days };
     }
 
     function showToast(message, type = 'success') {
@@ -681,26 +718,26 @@
           <div class="rounded-2xl bg-gradient-to-l from-amber-500/15 via-brand-500/15 to-emerald-500/15 border border-brand-200 px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
             <div class="flex items-center gap-2 font-bold text-slate-800">
               <span class="px-2 py-0.5 rounded-md bg-brand-600 text-white text-[10px] font-extrabold">جديد</span>
-              <span>ادفع بعملة <b>Pi (π)</b> أو بالعملات الأجنبية مع فواتير PDF فورية ومساعد ذكي 24/7</span>
+              <span><b>عروض الافتتاح (لمدة شهر):</b> خصم <b>20%</b> لكل زبون عادي • <b>50%</b> للطلبة • <b>40%</b> للاشتراك السنوي • <b>80%</b> لذوي الاحتياجات الخاصة</span>
             </div>
             <button onclick="navigate('order')" class="px-3 py-1 rounded-lg bg-brand-600 hover:bg-brand-700 text-white font-bold text-[11px] transition shrink-0">ابدأ طلبك</button>
           </div>
 
           <!-- Hero -->
-          <section class="relative overflow-hidden rounded-3xl bg-gradient-to-bl from-brand-800 via-brand-700 to-slate-900 text-white p-6 sm:p-10 shadow-lg">
+          <section class="relative overflow-hidden rounded-3xl bg-gradient-to-bl from-indigo-950 via-purple-900 to-slate-900 text-white p-6 sm:p-10 shadow-xl border border-amber-400/20">
             <div class="max-w-2xl space-y-5 relative z-10">
               <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-brand-100 text-xs font-bold">
                 <i data-lucide="zap" class="w-3.5 h-3.5"></i>
-                منصة خدمات إلكترونية متكاملة
+                مؤسسة رسمية معتمدة للخدمات الإلكترونية والرقمية
               </span>
               <h1 class="text-2xl sm:text-4xl font-extrabold leading-snug">
-                خدماتك الرقمية والإدارية والأكاديمية بدقة وسرعة وأسعار واضحة
+                خدماتك الرقمية والإدارية والتجارية بإتقانٍ رسمي، وسرعةٍ تغنيك عن التنقل والانتظار
               </h1>
               <p class="text-brand-50/90 text-sm sm:text-base leading-relaxed">
-                نوفر للأفراد والطلبة وأصحاب المشاريع الصغيرة واجهة موثوقة لطلب الخدمات ومتابعتها عبر حاسبة فورية ونظام تأكيد مباشر.
+                مؤسسة رسمية متخصصة في إنجاز الخدمات الإلكترونية والرقمية بدقة عالية، مواعيد مضمونة، وحماية تامة للبيانات عبر واجهة طلب إلكترونية حديثة.
               </p>
               <div class="flex flex-wrap gap-3 pt-1">
-                <button onclick="navigate('order')" class="px-5 py-3 rounded-xl bg-brand-500 hover:bg-brand-200 hover:text-brand-900 text-slate-900 font-extrabold text-sm transition flex items-center gap-2 shadow-lg shadow-brand-900/30">
+                <button onclick="navigate('order')" class="px-5 py-3 rounded-xl bg-gradient-to-l from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-extrabold text-sm transition flex items-center gap-2 shadow-lg shadow-amber-500/25">
                   <i data-lucide="plus-circle" class="w-4 h-4"></i>
                   اطلب خدمة الآن
                 </button>
@@ -1003,6 +1040,22 @@
                 ` : ''}
               </div>
 
+              <!-- Discount Tier Selector -->
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">فئة الخصم المستحقة</label>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  ${DISCOUNT_TIERS.map(d => `
+                    <button type="button" onclick="state.orderForm.discountId='${d.id}'; render();" class="text-right p-3 rounded-xl border transition flex items-center justify-between gap-2 ${state.orderForm.discountId === d.id ? 'border-brand-600 bg-brand-50' : 'border-slate-200 bg-white hover:bg-slate-50'}">
+                      <div>
+                        <div class="text-xs font-extrabold text-slate-900">${d.label}</div>
+                        <div class="text-[11px] text-slate-500">${d.desc}</div>
+                      </div>
+                      <span class="px-2 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-extrabold shrink-0">-${d.pct}%</span>
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+
               <!-- Currency & Digital Payment Method -->
               <div class="space-y-3 pt-1">
                 <div>
@@ -1067,7 +1120,10 @@
 
               <div class="p-4 rounded-2xl bg-brand-50 border border-brand-200 space-y-2">
                 <div class="flex items-center justify-between">
-                  <span class="font-bold text-brand-900 text-sm">التكلفة التقديرية</span>
+                  <div>
+                    <span class="font-bold text-brand-900 text-sm block">التكلفة بعد الخصم (-${quote.discount.pct}%)</span>
+                    <span class="text-[11px] text-slate-500 line-through">${convertCurrency(quote.originalPrice, state.currency)}</span>
+                  </div>
                   <span class="text-2xl font-extrabold text-brand-700">${convertCurrency(quote.price, state.currency)}</span>
                 </div>
                 <div class="flex flex-wrap gap-1.5 pt-1 border-t border-brand-200/60 text-[11px] font-bold text-brand-800">
@@ -1108,7 +1164,7 @@
         price: quote.price,
         days: quote.days,
         files: state.orderForm.files.length ? [...state.orderForm.files] : ['بدون مرفقات'],
-        notes: ((state.orderForm.notes.trim() ? state.orderForm.notes.trim() + ' | ' : '') + 'الدفع: ' + (PAYMENT_METHODS.find(m => m.id === state.orderForm.paymentMethod)?.label || 'Pi') + ' (' + state.currency + ')'),
+        notes: ((state.orderForm.notes.trim() ? state.orderForm.notes.trim() + ' | ' : '') + 'الخصم: ' + quote.discount.label + ' (-' + quote.discount.pct + '%) | الدفع: ' + (PAYMENT_METHODS.find(m => m.id === state.orderForm.paymentMethod)?.label || 'Pi') + ' (' + state.currency + ')'),
         status: 'جديد',
         createdAt: new Date().toISOString().slice(0, 10)
       };
@@ -1860,15 +1916,19 @@
     function updatePiAuthUI() {
       const btn = document.getElementById('pi-auth-btn');
       const label = document.getElementById('pi-auth-label');
+      const dot = document.getElementById('pi-online-dot');
       if (!btn || !label) return;
       if (state.piUser && state.piUser.username) {
         label.textContent = '@' + state.piUser.username;
-        btn.className = 'px-3 py-2 rounded-lg text-xs sm:text-sm font-bold border border-emerald-300 bg-emerald-50 text-emerald-800 transition flex items-center gap-1.5';
+        if (dot) dot.classList.remove('hidden');
+        btn.className = 'px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-bold border border-emerald-300 bg-emerald-50 text-emerald-800 transition flex items-center gap-1.5';
       } else if (state.piAuthLoading) {
+        if (dot) dot.classList.add('hidden');
         label.textContent = 'جاري الدخول...';
       } else {
+        if (dot) dot.classList.add('hidden');
         label.textContent = 'دخول Pi';
-        btn.className = 'px-3 py-2 rounded-lg text-xs sm:text-sm font-bold border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 transition flex items-center gap-1.5';
+        btn.className = 'px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-bold border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 transition flex items-center gap-1.5';
       }
     }
 
