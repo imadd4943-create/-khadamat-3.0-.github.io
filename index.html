@@ -190,6 +190,8 @@
     .group:active .icon-3d { transform: perspective(600px) rotateX(-8deg) rotateY(10deg) translateY(5px) scale(0.93) !important; box-shadow: 0 2px 0 rgba(15,23,42,0.7), 0 4px 10px rgba(0,0,0,0.35) !important; }
     .icon-3d.is-popping { animation: icon3dPop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
     .icon-3d-sm { width: 3.1rem; height: 3.1rem; border-radius: 0.9rem; }
+    html[dir="ltr"] #bot-messages .text-right { text-align: left !important; }
+    html[dir="ltr"] #bot-messages { direction: ltr; text-align: left; }
   </style>
 </head>
 <body class="bg-transparent text-slate-800 min-h-screen flex flex-col">
@@ -2122,6 +2124,15 @@
     const LANG_KEY = 'khadamat_lang_v1';
     const UI_I18N = {
       fr: {
+        'الباقة الأساسية': 'Pack Essentiel',
+        'الباقة المتوسطة': 'Pack Standard',
+        'الباقة الاحترافية': 'Pack Pro',
+        'الباقة المميزة': 'Pack Premium',
+        'الباقة السريعة': 'Pack Express',
+        'كيف أتتبع طلبي؟': 'Comment suivre ma commande ?',
+        'أسعار الخدمات': 'Tarifs & Services',
+        'طرق الدفع': 'Paiement',
+        'تتبع طلب': 'Suivre commande',
         'جاري الدخول...': 'Connexion...',
         'هذه أبرز خدماتنا والأسعار الأساسية:': 'Voici nos principaux services et tarifs :',
         'نوفر عدة طرق دفع رقمية:': 'Nous proposons plusieurs modes de paiement :',
@@ -2631,6 +2642,15 @@
         ') لتتبعه فوراً.': ') pour la suivre immédiatement.',
       },
       en: {
+        'الباقة الأساسية': 'Basic Pack',
+        'الباقة المتوسطة': 'Standard Pack',
+        'الباقة الاحترافية': 'Pro Pack',
+        'الباقة المميزة': 'Premium Pack',
+        'الباقة السريعة': 'Express Pack',
+        'كيف أتتبع طلبي؟': 'How do I track my order?',
+        'أسعار الخدمات': 'Pricing & Services',
+        'طرق الدفع': 'Payment Methods',
+        'تتبع طلب': 'Track Order',
         'جاري الدخول...': 'Signing in...',
         'هذه أبرز خدماتنا والأسعار الأساسية:': 'Here are our top services and starting prices:',
         'نوفر عدة طرق دفع رقمية:': 'We offer multiple digital payment methods:',
@@ -3156,6 +3176,11 @@
     }
     function translateSegment(trimmed, lang, dict) {
       if (dict[trimmed]) return dict[trimmed];
+      if (trimmed.startsWith(':')) {
+        const afterColon = trimmed.slice(1).trim();
+        const afterTr = translateSegment(afterColon, lang, dict);
+        if (afterTr) return ': ' + afterTr;
+      }
       if (trimmed.startsWith('• ') && trimmed.endsWith(':')) {
         const inner = trimmed.slice(2, -1).trim();
         if (dict[inner]) return '• ' + dict[inner] + ':';
