@@ -1,0 +1,34 @@
+# Secrets & environment variables
+.env
+.env.*
+*.env
+.dev.vars
+.dev.vars.*
+*.pem
+*.key
+secrets.*
+config.local.*
+
+# Cloudflare / Wrangler local state
+.wrangler/
+wrangler.local.toml
+
+# Dependencies & build artifacts
+node_modules/
+dist/
+build/
+*.log
+
+# Archives & temporary uploads
+*.zip
+*.tar
+*.tar.gz
+*.bak
+*.tmp
+*.swp
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
