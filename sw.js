@@ -1,5 +1,5 @@
 'use strict';
-const CACHE_NAME = 'khadamat-national-v84';
+const CACHE_NAME = 'khadamat-national-v85';
 const APP_SHELL = './';
 const ASSETS = [
   './',
@@ -30,6 +30,7 @@ const ASSETS = [
   './sitemap.xml',
   './students-ef852cba6b.jpg',
   './students.html',
+  './tailwind.min.css',
   './work-3af5b4546d.jpg',
   './work.html',
   './workshop-4e65144024.jpg',
