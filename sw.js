@@ -1,5 +1,5 @@
 'use strict';
-const CACHE_NAME = 'khadamat-pi-v123-test';
+const CACHE_NAME = 'khadamat-pi-v124-test';
 const APP_SHELL = './';
 const ASSETS = [
   './',
