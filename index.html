@@ -398,6 +398,41 @@ html:not(.dark) #kd-pi-account-modal .kpa-card {
 html.dark #kd-pi-account-modal .kpa-status-box { background: #ffffff; color: #0f172a; }
 html:not(.dark) #kd-pi-account-modal .kpa-status-box { background: rgba(30, 41, 59, 0.85); color: #f1f5f9; }
 </style>
+
+<style id="kd-header-login-css-v120">
+#kd-header-login-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 0.55rem;
+  border: 1px solid rgba(99, 102, 241, 0.45);
+  background: linear-gradient(135deg, rgba(109, 40, 217, 0.90), rgba(79, 70, 229, 0.90));
+  color: #ffffff;
+  cursor: pointer;
+  flex-shrink: 0;
+  pointer-events: auto;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  box-shadow: 0 2px 10px rgba(79, 70, 229, 0.35);
+}
+#kd-header-login-btn:hover { transform: scale(1.06); }
+#kd-header-login-btn:active { transform: scale(0.95); }
+#kd-header-login-btn .kd-login-dot {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: #f59e0b;
+  border: 1.5px solid #0f172a;
+}
+#kd-header-login-btn.is-connected .kd-login-dot {
+  background: #10b981;
+}
+</style>
 </head>
 <body class="bg-transparent text-slate-800 min-h-screen flex flex-col">
   <div id="print-invoice-root" class="hidden" dir="rtl"></div>
@@ -613,6 +648,13 @@ html:not(.dark) #kd-pi-account-modal .kpa-status-box { background: rgba(30, 41, 
           </div>
           <button id="theme-toggle-btn" onclick="toggleTheme()" class="p-1.5 sm:p-2 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition" aria-label="تبديل الوضع الليلي" title="الوضع الليلي / النهاري">
             <i id="theme-icon" data-lucide="moon" class="w-4 h-4"></i>
+          </button>
+          <button id="kd-header-login-btn" type="button" onclick="if(window.openKdPortal) window.openKdPortal();" aria-label="تسجيل دخول الزبون" title="حسابي / تسجيل الدخول بـ Pi">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="8" r="4"></circle>
+              <path d="M5 20a7 7 0 0 1 14 0"></path>
+            </svg>
+            <span class="kd-login-dot" aria-hidden="true"></span>
           </button>
         </div>
       </div>
@@ -1176,6 +1218,15 @@ function renderDeletedOrders7dSection(){const e=loadDeletedOrders7d(),t=Date.now
     renderPiAccountModal();
     el.classList.add('open');
   };
+    function syncHeaderLoginDot() {
+    const b = document.getElementById('kd-header-login-btn');
+    if (!b) return;
+    const u = (window.state && window.state.piUser) ? window.state.piUser : null;
+    b.classList.toggle('is-connected', Boolean(u));
+    b.title = u ? ('متصل: @' + (u.username || 'Pioneer')) : 'حسابي / تسجيل الدخول بـ Pi';
+  }
+  setInterval(syncHeaderLoginDot, 1500);
+  syncHeaderLoginDot();
   window.closePiAccountModal = function() {
     const el = document.getElementById('kd-pi-account-modal');
     if (el) el.classList.remove('open');
