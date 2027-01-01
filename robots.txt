@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://khadamat-dz.pro-web3.workers.dev/sitemap.xml
+Sitemap: https://imadd4943-create.github.io/sitemap.xml

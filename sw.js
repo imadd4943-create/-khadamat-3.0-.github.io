@@ -1,5 +1,5 @@
 'use strict';
-const CACHE_NAME = 'khadamat-national-v85';
+const CACHE_NAME = 'khadamat-pi-v117-test';
 const APP_SHELL = './';
 const ASSETS = [
   './',
@@ -25,12 +25,15 @@ const ASSETS = [
   './interior.html',
   './laser-engrave-443fd353d3.jpg',
   './manifest.json',
+  './terms-of-service.html',
+  './privacy-policy.html',
+  './proofpass-dami13solo.webp',
+  './pi-wallet-qr.webp',
   './print-copy-bind-498a4582fc.jpg',
   './robots.txt',
   './sitemap.xml',
   './students-ef852cba6b.jpg',
   './students.html',
-  './tailwind.min.css',
   './work-3af5b4546d.jpg',
   './work.html',
   './workshop-4e65144024.jpg',
@@ -60,6 +63,7 @@ self.addEventListener('activate', (event) => {
   })());
 });
 
+const __PI_BYPASS__ = ['validation-key.txt','pi-app-validation.txt'];
 self.addEventListener('fetch', (event) => {
   const request = event.request;
   if (request.method !== 'GET') return;
