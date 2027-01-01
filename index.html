@@ -290,6 +290,114 @@ html:not(.dark) .kd-admin-sec-note strong {
   text-shadow: none !important;
 }
 </style>
+
+<style id="kd-pi-account-css-v119">
+#kd-pi-account-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 220;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  direction: rtl;
+  font-family: Cairo, system-ui, -apple-system, sans-serif;
+  pointer-events: auto;
+  overflow-y: auto;
+}
+#kd-pi-account-modal.open { display: flex; }
+html.dark #kd-pi-account-modal {
+  background: rgba(226, 232, 240, 0.45);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+html:not(.dark) #kd-pi-account-modal {
+  background: rgba(2, 6, 23, 0.60);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+#kd-pi-account-modal .kpa-card {
+  width: 100%;
+  max-width: 460px;
+  border-radius: 22px;
+  padding: 20px;
+  position: relative;
+  pointer-events: auto;
+  box-shadow: 0 24px 60px rgba(2, 6, 23, 0.42);
+}
+html.dark #kd-pi-account-modal .kpa-card {
+  background: #f8fafc;
+  color: #0f172a;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+}
+html:not(.dark) #kd-pi-account-modal .kpa-card {
+  background: #0f172a;
+  color: #f8fafc;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+}
+#kd-pi-account-modal .kpa-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.28);
+}
+#kd-pi-account-modal .kpa-title { font-size: 16px; font-weight: 800; }
+#kd-pi-account-modal .kpa-sub { font-size: 12.5px; opacity: 0.82; line-height: 1.5; }
+#kd-pi-account-modal .kpa-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  border: none;
+  margin-bottom: 8px;
+  pointer-events: auto;
+}
+#kd-pi-account-modal .kpa-btn-pi {
+  background: linear-gradient(135deg, #6d28d9, #4f46e5);
+  color: #ffffff;
+}
+#kd-pi-account-modal .kpa-btn-sec {
+  background: rgba(148, 163, 184, 0.22);
+  color: inherit;
+  border: 1px solid rgba(148, 163, 184, 0.34);
+}
+#kd-pi-account-modal .kpa-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+#kd-pi-account-modal .kpa-close {
+  padding: 6px 12px;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  background: rgba(148, 163, 184, 0.24);
+  color: inherit;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+}
+#kd-pi-account-modal .kpa-status-box {
+  padding: 12px;
+  border-radius: 14px;
+  margin-bottom: 12px;
+  font-size: 13px;
+  border: 1px solid rgba(148, 163, 184, 0.26);
+}
+html.dark #kd-pi-account-modal .kpa-status-box { background: #ffffff; color: #0f172a; }
+html:not(.dark) #kd-pi-account-modal .kpa-status-box { background: rgba(30, 41, 59, 0.85); color: #f1f5f9; }
+</style>
 </head>
 <body class="bg-transparent text-slate-800 min-h-screen flex flex-col">
   <div id="print-invoice-root" class="hidden" dir="rtl"></div>
@@ -895,10 +1003,17 @@ function renderDeletedOrders7dSection(){const e=loadDeletedOrders7d(),t=Date.now
   function onIncompletePaymentFound(payment) {
     try {
       if (payment && payment.identifier) {
-        fetch(PI_API + '/payments/complete', {
+        const metaOrder = payment.metadata && payment.metadata.orderCode ? String(payment.metadata.orderCode) : '';
+        const uid = (window.state && state.piUser && state.piUser.uid) ? String(state.piUser.uid) : (payment.user_uid || '');
+        fetch(PI_API + '/payments/incomplete', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ paymentId: payment.identifier, txid: (payment.transaction && payment.transaction.txid) || '' })
+          body: JSON.stringify({
+            paymentId: payment.identifier,
+            txid: (payment.transaction && payment.transaction.txid) || '',
+            orderCode: metaOrder,
+            userUid: uid
+          })
         }).catch(() => {});
       }
     } catch (_) {}
@@ -943,20 +1058,24 @@ function renderDeletedOrders7dSection(){const e=loadDeletedOrders7d(),t=Date.now
         { amount: piAmount, memo: 'Order ' + orderCode + ' - ' + (serviceTitle || 'Khadamat 3.0'), metadata: { orderCode: orderCode } },
         {
           onReadyForServerApproval: async function(paymentId) {
+            const uid = (window.state && state.piUser && state.piUser.uid) ? String(state.piUser.uid) : '';
             const res = await fetch(PI_API + '/payments/approve', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ paymentId: paymentId })
+              body: JSON.stringify({ paymentId: paymentId, orderCode: orderCode, userUid: uid })
             });
-            if (!res.ok) throw new Error('Payment approval failed');
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok || data.ok === false) throw new Error(data.error || 'Payment approval failed');
           },
           onReadyForServerCompletion: async function(paymentId, txid) {
+            const uid = (window.state && state.piUser && state.piUser.uid) ? String(state.piUser.uid) : '';
             const res = await fetch(PI_API + '/payments/complete', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ paymentId: paymentId, txid: txid, orderCode: orderCode })
+              body: JSON.stringify({ paymentId: paymentId, txid: txid, orderCode: orderCode, userUid: uid })
             });
-            if (!res.ok) throw new Error('Payment completion failed');
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok || data.ok === false) throw new Error(data.error || 'Payment completion failed');
             if (typeof showToast === 'function') showToast('تم الدفع بنجاح بعملة Pi (' + piAmount + ' π)!');
           },
           onCancel: function() {
@@ -985,3 +1104,81 @@ function renderDeletedOrders7dSection(){const e=loadDeletedOrders7d(),t=Date.now
 <script>try{const c=JSON.parse(localStorage.getItem("emad_cf_config")||"{}");if(c&&(c.baridimob||c.wisePaysera||c.usdtWallet||c.ccp)){delete c.baridimob;delete c.wisePaysera;delete c.usdtWallet;delete c.ccp;localStorage.setItem("emad_cf_config",JSON.stringify(c));}}catch(e){}</script>
 </body>
 </html>
+
+
+<script id="kd-pi-account-js-v119">
+(function() {
+  function escHtml(v) {
+    return String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  function ensurePiAccountModal() {
+    let el = document.getElementById('kd-pi-account-modal');
+    if (el) return el;
+    el = document.createElement('div');
+    el.id = 'kd-pi-account-modal';
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('aria-modal', 'true');
+    el.addEventListener('click', function(ev) {
+      if (ev.target === el) window.closePiAccountModal();
+    });
+    document.body.appendChild(el);
+    return el;
+  }
+  function renderPiAccountModal() {
+    const el = ensurePiAccountModal();
+    const u = (window.state && window.state.piUser) ? window.state.piUser : null;
+    const authBox = u
+      ? '<div class="kpa-status-box"><strong>حساب Pi متصل بنجاح</strong><div class="kpa-sub" style="margin-top:4px">@' + escHtml(u.username || 'Pioneer') + '</div></div>'
+      : '<div class="kpa-status-box"><strong>غير مسجّل الدخول حالياً</strong><div class="kpa-sub" style="margin-top:4px">سجّل الدخول بحسابك على Pi Network لمتابعة طلباتك وإتمام الدفع بعملة π.</div></div>';
+    el.innerHTML =
+      '<div class="kpa-card">' +
+        '<div class="kpa-head">' +
+          '<div><div class="kpa-title">حسابي والاشتراك — Khadamat 3.0</div><div class="kpa-sub">حسابات Pi Network والدفع بعملة π فقط</div></div>' +
+          '<button type="button" class="kpa-close" id="kpa-close-btn">إغلاق</button>' +
+        '</div>' +
+        authBox +
+        '<button type="button" class="kpa-btn kpa-btn-pi" id="kpa-signin-btn">' + (u ? 'تحديث الاتصال / فحص الدفعات المعلّقة' : 'تسجيل الدخول بحساب Pi Network') + '</button>' +
+        '<div class="kpa-grid">' +
+          '<button type="button" class="kpa-btn kpa-btn-sec" data-kpa-nav="my-orders">طلباتي</button>' +
+          '<button type="button" class="kpa-btn kpa-btn-sec" data-kpa-nav="order">اطلب خدمة</button>' +
+          '<button type="button" class="kpa-btn kpa-btn-sec" data-kpa-nav="services">دليل الخدمات</button>' +
+          '<button type="button" class="kpa-btn kpa-btn-sec" id="kpa-qr-btn">QR المحفظة</button>' +
+        '</div>' +
+      '</div>';
+    el.querySelector('#kpa-close-btn')?.addEventListener('click', window.closePiAccountModal);
+    el.querySelectorAll('[data-kpa-nav]').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        const target = btn.getAttribute('data-kpa-nav');
+        window.closePiAccountModal();
+        if (typeof navigate === 'function' && target) navigate(target);
+      });
+    });
+    el.querySelector('#kpa-qr-btn')?.addEventListener('click', function() {
+      window.closePiAccountModal();
+      if (typeof openPiAssetZoom === 'function') openPiAssetZoom('pi-wallet-qr.webp', 'QR محفظة Pi Network');
+    });
+    const sb = el.querySelector('#kpa-signin-btn');
+    if (sb) {
+      sb.addEventListener('click', async function() {
+        if (typeof signInWithPi === 'function') {
+          sb.disabled = true;
+          sb.textContent = 'جارٍ الاتصال بـ Pi Network...';
+          await signInWithPi(false);
+          renderPiAccountModal();
+        } else if (typeof showToast === 'function') {
+          showToast('افتح التطبيق داخل متصفح Pi لإتمام تسجيل الدخول', 'error');
+        }
+      });
+    }
+  }
+  window.openKdPortal = function() {
+    const el = ensurePiAccountModal();
+    renderPiAccountModal();
+    el.classList.add('open');
+  };
+  window.closePiAccountModal = function() {
+    const el = document.getElementById('kd-pi-account-modal');
+    if (el) el.classList.remove('open');
+  };
+})();
+</script>
