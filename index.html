@@ -1150,6 +1150,7 @@ function renderDeletedOrders7dSection(){const e=loadDeletedOrders7d(),t=Date.now
 
 <script id="kd-pi-account-js-v119">
 (function() {
+  let __autoSigningIn = false;
   function escHtml(v) {
     return String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   }
@@ -1166,20 +1167,32 @@ function renderDeletedOrders7dSection(){const e=loadDeletedOrders7d(),t=Date.now
     document.body.appendChild(el);
     return el;
   }
-  function renderPiAccountModal() {
+  function syncHeaderLoginDot() {
+    const b = document.getElementById('kd-header-login-btn');
+    if (!b) return;
+    const u = (window.state && window.state.piUser) ? window.state.piUser : null;
+    b.classList.toggle('is-connected', Boolean(u));
+    b.title = u ? ('متصل: @' + (u.username || 'Pioneer')) : 'حسابي / دخول تلقائي عبر Pi';
+  }
+  function renderPiAccountModal(loadingMsg) {
     const el = ensurePiAccountModal();
     const u = (window.state && window.state.piUser) ? window.state.piUser : null;
-    const authBox = u
-      ? '<div class="kpa-status-box"><strong>حساب Pi متصل بنجاح</strong><div class="kpa-sub" style="margin-top:4px">@' + escHtml(u.username || 'Pioneer') + '</div></div>'
-      : '<div class="kpa-status-box"><strong>غير مسجّل الدخول حالياً</strong><div class="kpa-sub" style="margin-top:4px">سجّل الدخول بحسابك على Pi Network لمتابعة طلباتك وإتمام الدفع بعملة π.</div></div>';
+    let authBox = '';
+    if (loadingMsg) {
+      authBox = '<div class="kpa-status-box"><strong>' + escHtml(loadingMsg) + '</strong><div class="kpa-sub" style="margin-top:4px">يرجى اعتماد الدخول داخل متصفح Pi إذا ظهرت نافذة الصلاحيات.</div></div>';
+    } else if (u) {
+      authBox = '<div class="kpa-status-box"><strong>حساب Pi متصل بنجاح</strong><div class="kpa-sub" style="margin-top:4px">@' + escHtml(u.username || 'Pioneer') + '</div></div>';
+    } else {
+      authBox = '<div class="kpa-status-box"><strong>تعذّر تسجيل الدخول التلقائي</strong><div class="kpa-sub" style="margin-top:4px">افتح التطبيق داخل متصفح Pi ثم اضغط الزر أدناه لإعادة المحاولة.</div></div>';
+    }
     el.innerHTML =
       '<div class="kpa-card">' +
         '<div class="kpa-head">' +
-          '<div><div class="kpa-title">حسابي والاشتراك — Khadamat 3.0</div><div class="kpa-sub">حسابات Pi Network والدفع بعملة π فقط</div></div>' +
+          '<div><div class="kpa-title">حسابي والاشتراك — Khadamat 3.0</div><div class="kpa-sub">دخول تلقائي عبر حساب Pi Network فقط</div></div>' +
           '<button type="button" class="kpa-close" id="kpa-close-btn">إغلاق</button>' +
         '</div>' +
         authBox +
-        '<button type="button" class="kpa-btn kpa-btn-pi" id="kpa-signin-btn">' + (u ? 'تحديث الاتصال / فحص الدفعات المعلّقة' : 'تسجيل الدخول بحساب Pi Network') + '</button>' +
+        '<button type="button" class="kpa-btn kpa-btn-pi" id="kpa-signin-btn"' + (loadingMsg ? ' disabled' : '') + '>' + (loadingMsg ? 'جارٍ الدخول عبر Pi...' : (u ? 'تحديث الاتصال / فحص الدفعات المعلّقة' : 'إعادة المحاولة عبر Pi Network')) + '</button>' +
         '<div class="kpa-grid">' +
           '<button type="button" class="kpa-btn kpa-btn-sec" data-kpa-nav="my-orders">طلباتي</button>' +
           '<button type="button" class="kpa-btn kpa-btn-sec" data-kpa-nav="order">اطلب خدمة</button>' +
@@ -1200,36 +1213,44 @@ function renderDeletedOrders7dSection(){const e=loadDeletedOrders7d(),t=Date.now
       if (typeof openPiAssetZoom === 'function') openPiAssetZoom('pi-wallet-qr.webp', 'QR محفظة Pi Network');
     });
     const sb = el.querySelector('#kpa-signin-btn');
-    if (sb) {
-      sb.addEventListener('click', async function() {
-        if (typeof signInWithPi === 'function') {
-          sb.disabled = true;
-          sb.textContent = 'جارٍ الاتصال بـ Pi Network...';
-          await signInWithPi(false);
-          renderPiAccountModal();
-        } else if (typeof showToast === 'function') {
-          showToast('افتح التطبيق داخل متصفح Pi لإتمام تسجيل الدخول', 'error');
-        }
-      });
+    if (sb && !loadingMsg) {
+      sb.addEventListener('click', function() { triggerAutoPiLogin(); });
+    }
+    syncHeaderLoginDot();
+  }
+  async function triggerAutoPiLogin() {
+    if (__autoSigningIn) return;
+    if (typeof signInWithPi !== 'function') {
+      renderPiAccountModal('');
+      if (typeof showToast === 'function') showToast('افتح التطبيق داخل متصفح Pi لتسجيل الدخول التلقائي', 'error');
+      return;
+    }
+    __autoSigningIn = true;
+    renderPiAccountModal('جارٍ الدخول التلقائي عبر حساب Pi...');
+    try {
+      await signInWithPi(false);
+    } finally {
+      __autoSigningIn = false;
+      renderPiAccountModal('');
+      syncHeaderLoginDot();
     }
   }
   window.openKdPortal = function() {
     const el = ensurePiAccountModal();
-    renderPiAccountModal();
     el.classList.add('open');
-  };
-    function syncHeaderLoginDot() {
-    const b = document.getElementById('kd-header-login-btn');
-    if (!b) return;
     const u = (window.state && window.state.piUser) ? window.state.piUser : null;
-    b.classList.toggle('is-connected', Boolean(u));
-    b.title = u ? ('متصل: @' + (u.username || 'Pioneer')) : 'حسابي / تسجيل الدخول بـ Pi';
-  }
-  setInterval(syncHeaderLoginDot, 1500);
-  syncHeaderLoginDot();
+    if (!u) {
+      triggerAutoPiLogin();
+    } else {
+      renderPiAccountModal('');
+    }
+  };
   window.closePiAccountModal = function() {
     const el = document.getElementById('kd-pi-account-modal');
     if (el) el.classList.remove('open');
   };
+  setInterval(syncHeaderLoginDot, 1500);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', syncHeaderLoginDot);
+  else syncHeaderLoginDot();
 })();
 </script>
